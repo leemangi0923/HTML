@@ -1989,21 +1989,21 @@ const drawCross = (x, y) => `<path d="M${F(x - 5)} ${F(y)}H${F(x + 5)}M${F(x)} $
 const drawRuler = r => `<path d="M76 ${F(r.cy - 17.5)}H684M76 ${F(r.cy + 17.5)}H684" class="redmark thin"/>`;
 
 /* --- 조작판 기기 --- */
-const bezel = (cx, cy, r = 15) => C(cx,cy,r,'fill="url(#gBlackMoulding)" stroke="#101719" stroke-width=".65"')+C(cx,cy,r-1.3,'fill="none" stroke="#6b7471" stroke-opacity=".45" stroke-width=".5"');
+const bezel = (cx, cy, r = 15, nut = false) => nut ? drawLocknut(cx,cy,false) : '<g data-op-bezel="black">'+C(cx,cy,r,'fill="url(#gBlackMoulding)" stroke="#101719" stroke-width=".65"')+C(cx,cy,r-1.3,'fill="none" stroke="#6b7471" stroke-opacity=".45" stroke-width=".5"')+'</g>';
 const LAMP_GLOW = { W: '#ffffff', R: '#ff4d4d', G: '#3dff7a', Y: '#ffd400' };
-function drawLamp(cx, cy, col, lit=false) {
-  let s = `<g data-op-lens="${col}" data-lens-shape="dome">`+bezel(cx,cy)+C(cx,cy,12.3,'fill="#101819" stroke="#7c8480" stroke-width=".35"')+C(cx,cy,11.8,`fill="url(#gL${col})" stroke="${col==='W'?'#d3d6d0':'#3d4030'}" stroke-width=".35"`);
+function drawLamp(cx, cy, col, lit=false, nut=false) {
+  let s = `<g data-op-lens="${col}" data-lens-shape="dome">`+bezel(cx,cy,15,nut)+C(cx,cy,12.3,'fill="#101819" stroke="#7c8480" stroke-width=".35"')+C(cx,cy,11.8,`fill="url(#gL${col})" stroke="${col==='W'?'#d3d6d0':'#3d4030'}" stroke-width=".35"`);
   if(col!=='W')s+=C(cx,cy,9.8,'fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".5"')+C(cx,cy,8.5,'fill="none" stroke="#141e18" stroke-opacity=".3" stroke-width=".45"');
   s+=`<ellipse cx="${F(cx-3.4)}" cy="${F(cy-4.7)}" rx="${col==='W'?4.9:2.9}" ry="2.7" fill="#fff" fill-opacity="${col==='W'?'.58':'.43'}"/>`;
   if (lit === true) s = C(cx, cy, 21, `fill="${LAMP_GLOW[col]}" fill-opacity=".38"`) + s + C(cx, cy, 10.8, 'fill="#fff" fill-opacity=".3"');
   else if(lit===false&&col!=='W')s+=C(cx,cy,11.8,'fill="#07140e" fill-opacity=".22"');
   return s+'</g>';
 }
-function drawPB(cx,cy,col){return `<g data-op-button="${col}">`+bezel(cx,cy)+C(cx,cy,12.2,'fill="#0c1515"')+C(cx,cy,11.3,`fill="${col==='R'?'#d92229':'#139c47'}" stroke="${col==='R'?'#a72124':'#136b36'}" stroke-width=".5"`)+C(cx,cy,11.3,'fill="url(#gBtn)"')+'</g>';}
-function drawSS(cx,cy,pos='M'){const a=pos==='A'?40:-40;return bezel(cx,cy)+C(cx,cy,12.4,'fill="#13191b" stroke="#444d4c" stroke-width=".6"')+`<g data-selector-handle="${pos}" transform="rotate(${a} ${F(cx)} ${F(cy)})">`+R(cx-4.2,cy-15,8.4,32,'rx="1.1" fill="url(#gBlackMoulding)" stroke="#090e12" stroke-width=".65"')+LN(cx-1.4,cy-13,cx-1.4,cy+13,'stroke="#5e6866" stroke-width=".5"')+LN(cx,cy-11,cx,cy-5,'stroke="#bdc9cb" stroke-width="1.2" stroke-linecap="round"')+'</g>';}
+function drawPB(cx,cy,col,nut=false){return `<g data-op-button="${col}">`+bezel(cx,cy,15,nut)+C(cx,cy,12.2,'fill="#0c1515"')+C(cx,cy,11.3,`fill="${col==='R'?'#d92229':'#139c47'}" stroke="${col==='R'?'#a72124':'#136b36'}" stroke-width=".5"`)+C(cx,cy,11.3,'fill="url(#gBtn)"')+'</g>';}
+function drawSS(cx,cy,pos='M',nut=false){const a=pos==='A'?40:-40;return bezel(cx,cy,15,nut)+C(cx,cy,12.4,'fill="#13191b" stroke="#444d4c" stroke-width=".6"')+`<g data-selector-handle="${pos}" transform="rotate(${a} ${F(cx)} ${F(cy)})">`+R(cx-4.2,cy-15,8.4,32,'rx="1.1" fill="url(#gBlackMoulding)" stroke="#090e12" stroke-width=".65"')+LN(cx-1.4,cy-13,cx-1.4,cy+13,'stroke="#5e6866" stroke-width=".5"')+LN(cx,cy-11,cx,cy-5,'stroke="#bdc9cb" stroke-width="1.2" stroke-linecap="round"')+'</g>';}
 function drawMushroomCap(cx,cy){let s=`<g data-emergency-cap="true">`+C(cx,cy,17,'fill="url(#gEms)" stroke="#8b191e" stroke-width=".6"')+C(cx,cy,14.2,'fill="none" stroke="#ee6867" stroke-width=".7"');for(let a=0;a<360;a+=120)s+=`<g transform="rotate(${a} ${F(cx)} ${F(cy)})"><path d="M${F(cx-9.8)} ${F(cy-4.8)}a11 11 0 0 1 9.5-6.2" fill="none" stroke="#f4d9d4" stroke-width="1.2"/><path d="M${F(cx-1.8)} ${F(cy-13.4)}l3.3 2.5-3.4 1.5z" fill="#f4d9d4"/></g>`;return s+'</g>';}
-function drawEMS(cx,cy){return bezel(cx,cy)+drawMushroomCap(cx,cy);}
-function drawBZ(cx,cy,plate=true){let s=`<g data-buzzer-face="slotted-cream">`+(plate?R(cx-18,cy-18,36,36,'rx=".5" fill="url(#gBuzzerShell)" stroke="#8b8c78" stroke-width=".6"'):'')+C(cx,cy,14.5,'fill="#171e1a"')+C(cx,cy,12.9,'fill="url(#gBuzzerShell)" stroke="#95967f" stroke-width=".5"');for(const r of [11.8,10.8])s+=C(cx,cy,r,'fill="none" stroke="#e0dac3" stroke-width=".45"');for(let a=0;a<360;a+=45)s+=`<path transform="rotate(${a} ${F(cx)} ${F(cy)})" d="M${F(cx-2.4)} ${F(cy-9.7)}a10 10 0 0 1 4.8 0" fill="none" stroke="#30362b" stroke-width="1.9" stroke-linecap="round"/>`;return s+C(cx,cy,7.7,'fill="url(#gBuzzerShell)" stroke="#8d927d" stroke-width=".45"')+'</g>';}
+function drawEMS(cx,cy,nut=false){return bezel(cx,cy,15,nut)+drawMushroomCap(cx,cy);}
+function drawBZ(cx,cy,plate=true,nut=false){let s=`<g data-buzzer-face="slotted-cream">`+(plate?R(cx-18,cy-18,36,36,'rx=".5" fill="url(#gBuzzerShell)" stroke="#8b8c78" stroke-width=".6"'):'')+(nut?bezel(cx,cy,15,true):C(cx,cy,14.5,'fill="#171e1a"'))+C(cx,cy,12.9,'fill="url(#gBuzzerShell)" stroke="#95967f" stroke-width=".5"');for(const r of [11.8,10.8])s+=C(cx,cy,r,'fill="none" stroke="#e0dac3" stroke-width=".45"');for(let a=0;a<360;a+=45)s+=`<path transform="rotate(${a} ${F(cx)} ${F(cy)})" d="M${F(cx-2.4)} ${F(cy-9.7)}a10 10 0 0 1 4.8 0" fill="none" stroke="#30362b" stroke-width="1.9" stroke-linecap="round"/>`;return s+C(cx,cy,7.7,'fill="url(#gBuzzerShell)" stroke="#8d927d" stroke-width=".45"')+'</g>';}
 
 // Body dimensions are physical. Legacy kit offsets only locate detached hardware
 // when migrating saves from versions that treated body, nut and cap as one item.
@@ -2047,10 +2047,10 @@ function drawHMI() {
   s += R(sx + 78, sy + 24, sw - 86, 108, 'rx="2" fill="#10283a" stroke="#22506e" stroke-width=".5"') + T(sx + 78 + (sw - 86) / 2, sy + 84, 'HMI', TX(16, '#2b5b7c', 'font-weight="700"'));
   return s+SURFACE_END;
 }
-function drawOpDev(type, x, y) {
+function drawOpDev(type, x, y, nut=false) {
   switch (type) {
-    case 'lampW': return drawLamp(x, y, 'W'); case 'lampR': return drawLamp(x, y, 'R'); case 'lampG': return drawLamp(x, y, 'G'); case 'lampY': return drawLamp(x, y, 'Y');
-    case 'pbG': return drawPB(x, y, 'G'); case 'pbR': return drawPB(x, y, 'R'); case 'ss': return drawSS(x, y); case 'ems': return drawEMS(x, y); case 'bz': return drawBZ(x, y);
+    case 'lampW': return drawLamp(x, y, 'W',false,nut); case 'lampR': return drawLamp(x, y, 'R',false,nut); case 'lampG': return drawLamp(x, y, 'G',false,nut); case 'lampY': return drawLamp(x, y, 'Y',false,nut);
+    case 'pbG': return drawPB(x, y, 'G',nut); case 'pbR': return drawPB(x, y, 'R',nut); case 'ss': return drawSS(x, y,'M',nut); case 'ems': return drawEMS(x, y,nut); case 'bz': return drawBZ(x, y,true,nut);
   } return '';
 }
 function opFrontHoleAt(p){
@@ -3301,7 +3301,6 @@ function worldOp() {
     const type = S.op.dev[hid]; if (!type) continue;
     const x = W - hx, sym = OP.answer[hid].sym, k = OP_KIND[type];
     s+=`<g data-depth-object="${sym}">`;
-    if(S.op.nuts[hid])s+=drawLocknut(x,y,false);
     s += k==='lamp'?surfaceStart(x-12,y-12,24,24,35,'op-lamp',OPW.x,OPW.y):surfaceStart(x-14,y-13,28,26,k==='bz'?7:35,k==='bz'?'pale':'op-contact',OPW.x,OPW.y);
     s += k === 'lamp' ? lampBack(x, y, type.slice(-1), lv ? !!lv[sym] : null) : k === 'bz' ? bzBack(x, y, !!(lv && lv.BZ)) : swBack(x, y);
     if(k!=='bz')for(const[,dx,dy]of OP_TERM_DEF[k])s+=projectAt(OPW.x+x-dx,OPW.y+y+dy,SCRS(x-dx,y+dy));
@@ -3443,26 +3442,26 @@ const nEmergencyCaps=()=>Object.entries(S.op.dev).filter(([h,t])=>t==='ems'&&S.o
 const opAssemblyComplete=()=>opPlaced()===11&&nOpNuts()===10&&nEmergencyCaps()===1;
 function completeOperatorFasteners(){S.op.nuts=Object.fromEntries(Object.keys(S.op.dev).map(h=>[h,true]));S.op.emsCaps=Object.fromEntries(Object.entries(S.op.dev).filter(([,t])=>t==='ems').map(([h])=>[h,true]));}
 function operatorHardwareHole(p){const local=opLocal(p);return nearestHole({x:S.opBack?OP.w-local.x:local.x,y:local.y},19);}
-function drawEmergencyActuator(x,y){return '<g data-emergency-actuator="open">'+bezel(x,y)+C(x,y,10.5,'fill="#d9dcd5" stroke="#949f96" stroke-width=".7"')+C(x,y,7.2,'fill="#4f5951" stroke="#a2ada5" stroke-width=".9"')+C(x+.7,y+1.2,5.9,'fill="#202b28"')+'</g>';}
+function drawEmergencyActuator(x,y,nut=false){return '<g data-emergency-actuator="open">'+bezel(x,y,15,nut)+C(x,y,10.5,'fill="#d9dcd5" stroke="#949f96" stroke-width=".7"')+C(x,y,7.2,'fill="#4f5951" stroke="#a2ada5" stroke-width=".9"')+C(x+.7,y+1.2,5.9,'fill="#202b28"')+'</g>';}
 function dropOperatorHardware(p){
   const c=UI.carry,local=opLocal(p);
   if(!opPlateAvailable()||!inRect(local,{x:-20,y:-20,w:OP.w+40,h:OP.h+40}))return dropOnFloor(p);
   const h=operatorHardwareHole(p),type=h&&S.op.dev[h];
   if(!type)return say('먼저 본체를 철판 구멍에 끼워요','info');
   if(c.kind==='opnut'){
-    if(!S.opBack)return say('철판을 뒤집고 뒷면에서 은색 고정 링을 체결해요','info');
+    if(S.opBack)return say('철판을 앞면으로 돌려 은색 고정 링을 체결해요','info');
     if(S.op.nuts[h])return say('이미 고정 링이 체결되어 있어요','info');
     snap();S.op.nuts[h]=true;consumeCarry();commit();return say(`${OP.answer[h].sym} 고정 링을 체결했어요`,'ok');
   }
   if(type!=='ems')return say('빨간 비상정지 캡은 비상정지 본체에 끼워요','info');
   if(S.opBack)return say('철판을 앞면으로 돌려 비상정지 캡을 끼워요','info');
-  if(!S.op.nuts[h])return say('먼저 뒷면에서 은색 고정 링을 체결해요','info');
+  if(!S.op.nuts[h])return say('먼저 앞면에서 은색 고정 링을 체결해요','info');
   if(S.op.emsCaps[h])return say('비상정지 캡이 이미 끼워져 있어요','info');
   snap();S.op.emsCaps[h]=true;consumeCarry();commit();say('비상정지 캡을 끼웠어요','ok');
 }
 function removeOperatorNut(p){
-  if(!S.opBack||S.tool!=='hand'||UI.carry)return false;
-  const h=operatorHardwareHole(p);if(!h||!S.op.dev[h]||!S.op.nuts[h])return false;const lp=opLocal(p),radius=Math.hypot(lp.x-(OP.w-OP.holes[h][0]),lp.y-OP.holes[h][1]);if(radius<12.5||radius>17)return false;
+  if(S.opBack||S.tool!=='hand'||UI.carry)return false;
+  const h=operatorHardwareHole(p);if(!h||!S.op.dev[h]||!S.op.nuts[h])return false;const lp=opLocal(p),radius=Math.hypot(lp.x-OP.holes[h][0],lp.y-OP.holes[h][1]);if(radius<12.5||radius>15.5)return false;
   if(LIVE.inp.mcb){say('MCB를 내린 뒤 고정 링을 풀어요','info');return true;}
   if(S.op.emsCaps[h]){say('앞면에서 비상정지 캡을 먼저 빼요','info');return true;}
   snap();delete S.op.nuts[h];UI.carry={kind:'opnut',key:'opnut',count:1};commit();say('은색 고정 링을 풀었어요. 본체는 철판에 남아 있어요','info');return true;
@@ -3472,7 +3471,7 @@ function operatorAssemblyHint(){
   if(operatorPlateHeld())return opAssemblyComplete()?{tx:'조립한 HMI 철판을 상판 지지대에 부착해요',hl:{box:opDockRect()}}:{tx:'철판을 상판의 빈 곳에 내려놓고 조립을 계속해요'};
   const c=UI.carry,front=()=>({tx:'철판을 앞면으로 돌려 본체를 끼워요',flip:true});
   const bodyHint=h=>S.opBack?front():{tx:`${OP.answer[h].sym} 본체를 구멍에 끼워요`,tray:OP.answer[h].type,hl:{ring:opHole(h)}};
-  const nutHint=h=>!S.opBack?{tx:'철판을 뒤집어 고정 링을 체결해요',flip:true}:{tx:`${OP.answer[h].sym} 은색 고정 링 체결`,tray:'opnut',hl:{ring:{x:OPW.x+OP.w-OP.holes[h][0],y:OPW.y+OP.holes[h][1],r:18}}};
+  const nutHint=h=>S.opBack?{tx:'철판을 앞면으로 돌려 고정 링을 체결해요',flip:true}:{tx:`${OP.answer[h].sym} 앞면 은색 고정 링 체결`,tray:'opnut',hl:{ring:opHole(h)}};
   const capHint=()=>S.opBack?{tx:'앞면으로 돌려 비상정지 캡을 끼워요',flip:true}:{tx:'빨간 비상정지 캡을 끼워요',tray:'emscap',hl:{ring:opHole('h6')}};
   if(c?.kind==='op'&&c.key!=='hmi'){const h=Object.keys(OP.holes).find(h=>!S.op.dev[h]&&OP.answer[h].type===c.key);if(h)return bodyHint(h);}
   if(c?.kind==='opnut'){const h=Object.keys(OP.holes).find(h=>S.op.dev[h]&&!S.op.nuts[h]);if(h)return nutHint(h);}
@@ -4136,7 +4135,7 @@ function stage2Steps() { const ends = groupEnds(), all = devPlaced() === devTota
 function stepsFor(stage) {
   if (stage === 0) return [
     {no:'(1)-1',title:'HMI 철판에 HMI·기구 본체 끼우기', n: opPlaced(), m: 11, tip: '아래 줄 왼쪽부터 WL1, WL2, RL, GL, YL. 오른쪽 세로줄 위부터 PB1, PB0, SS, BZ. 모서리는 EMS. 아래 램프 순서는 동작 조건 (2)~(6)에서 켜지는 순서와 같아요' },
-    {no:'(1)-1',title:'철판 뒷면에서 은색 고정 링 체결',n:nOpNuts(),m:10},
+    {no:'(1)-1',title:'철판 앞면에서 은색 고정 링 체결',n:nOpNuts(),m:10},
     {no:'(1)-1',title:'고정 링 체결 후 비상정지 캡 끼우기',n:nEmergencyCaps(),m:1},
     {no:'(1)-1',title:'조립한 HMI 철판을 상판 지지대에 부착',n:+opPlateMounted(),m:1},
     { no: '(1)-1', title: '견출지 붙이기 (기기 아래쪽)', n: opLabels(), m: OP_ZONES.length, tip: '견출지 도구로 기기 바로 아래를 눌러요. HMI 아래에도 붙여요. SS는 수동을 11시, 자동을 1시 방향에 붙여요' }
@@ -4285,7 +4284,7 @@ function jumpTo(n) {
 function toggleFlip() {
   if(!opPlateAvailable()||operatorPlateHeld())return say('HMI 철판을 작업할 자리에 내려놓은 뒤 뒤집어요','info');
   S.opBack = !S.opBack; UI.pending = null; save(); buildTerms(); renderAll();
-  say(S.opBack ? '조작판을 뒤집었어요. 뒷면 단자에 배선해요' : '조작판을 앞면으로 돌렸어요. 기기와 견출지를 다뤄요', 'info');
+  say(S.opBack ? '조작판을 뒤집었어요. 뒷면 단자에 배선해요' : '조작판을 앞면으로 돌렸어요. 기기·고정 링·견출지를 다뤄요', 'info');
 }
 const opLocal = p => ({ x: p.x - OPW.x, y: p.y - OPW.y });
 
@@ -4322,7 +4321,7 @@ function trayGroups() {
   return [
     ...(S.setup?[{id:'prep',name:'과제 준비',items:PREP_ITEMS.map(([key,name,spec])=>({key,kind:'prep',name,spec,total:1,left:Math.max(0,(key==='wood'?+!S.wood:key==='opplate'?+(!S.setup.opPlate&&!S.setup.opMounted):+(isPreparing()&&!S.setup.panelPlate))-carried(key))}))}]:[]),
     { id: 'op', name: '조작판 기기', items: [...OP_ORDER.map(t => ({ key: t, kind: 'op', name: OP_TYPES[t].name, spec: OP_TYPES[t].spec, total: OP_TYPES[t].qty,
-      left: Math.max(0, (t === 'hmi' ? (S.op.hmi ? 0 : 1) : OP_TYPES[t].qty - Object.values(S.op.dev).filter(v => v === t).length) - outCount(t)) })),{key:'opnut',kind:'opnut',name:'은색 고정 링',spec:'본체를 끼운 뒤 철판 뒷면에서 체결 · Φ25',total:10,left:Math.max(0,10-nOpNuts()-outCount('opnut'))},{key:'emscap',kind:'emscap',name:'비상정지 캡',spec:'본체와 고정 링을 체결한 뒤 앞면에서 끼워요',total:1,left:Math.max(0,1-nEmergencyCaps()-outCount('emscap'))}] },
+      left: Math.max(0, (t === 'hmi' ? (S.op.hmi ? 0 : 1) : OP_TYPES[t].qty - Object.values(S.op.dev).filter(v => v === t).length) - outCount(t)) })),{key:'opnut',kind:'opnut',name:'은색 고정 링',spec:'본체를 끼운 뒤 철판 앞면에서 체결 · Φ25',total:10,left:Math.max(0,10-nOpNuts()-outCount('opnut'))},{key:'emscap',kind:'emscap',name:'비상정지 캡',spec:'본체와 고정 링을 체결한 뒤 앞면에서 끼워요',total:1,left:Math.max(0,1-nEmergencyCaps()-outCount('emscap'))}] },
     { id: 'fr', name: '덕트·찬넬', items: [...fr, { key: 'cover', kind: 'cover', name: '덕트 커버', spec: '배선이 끝나면 덕트마다 닫아요', total: 6, left: Math.max(0, 6 - nCovered() - outCount('cover')) }] },
     { id: 'dev', name: '기구', items: DEV_ORDER.map(t => ({ key: t, kind: 'dev', name: DEV[t].name, spec: DEV[t].spec, total: DEV[t].qty,
       left: Math.max(0, (t === 'servo' ? (S.servo.placed ? 0 : 1) : DEV[t].qty - devCount(t)) - outCount(t)) })) },
@@ -4636,7 +4635,7 @@ function dropOp(p) {
   if (S.op.dev[h]) return say('이미 기기가 있어요', 'info');
   const ans = OP.answer[h];
   if (ans.type !== type) return mistake(S.guide ? `여기는 ${ans.sym} (${OP_TYPES[ans.type].name}) 자리예요` : '자리가 틀렸어요');
-  snap();S.op.dev[h]=type;delete S.op.nuts[h];delete S.op.emsCaps[h];say(`${OP_TYPES[type].name} 본체를 끼웠어요. 뒷면에서 은색 고정 링을 체결해요`,'ok');
+  snap();S.op.dev[h]=type;delete S.op.nuts[h];delete S.op.emsCaps[h];say(`${OP_TYPES[type].name} 본체를 끼웠어요. 앞면에서 은색 고정 링을 체결해요`,'ok');
   consumeCarry(); commit();
 }
 function dropFrame(p) {
@@ -4772,7 +4771,7 @@ function tap0(p, e) {
   if (t === 'hand') {
     const h = opFrontHoleAt(p);
     if (LIVE.inp.mcb && ((h && S.op.dev[h]) || (S.op.hmi && inRect(p, OP.cut, 4)))) return say('전원이 켜져 있어요. 기기를 빼려면 MCB를 내려요', 'info');
-    if(h&&S.op.dev[h]){if(S.op.emsCaps[h]){snap();delete S.op.emsCaps[h];UI.carry={kind:'emscap',key:'emscap',count:1};commit();return say('비상정지 캡만 뺐어요','info');}if(S.op.nuts[h])return say('철판을 뒤집어 고정 링을 먼저 풀어요','info');snap();const type=S.op.dev[h];delete S.op.dev[h];delete S.op.nuts[h];UI.carry={kind:'op',key:type,count:1};commit();return say('본체를 다시 들었어요','info');}
+    if(h&&S.op.dev[h]){if(S.op.emsCaps[h]){snap();delete S.op.emsCaps[h];UI.carry={kind:'emscap',key:'emscap',count:1};commit();return say('비상정지 캡만 뺐어요','info');}if(S.op.nuts[h])return say('앞면의 은색 테두리를 눌러 고정 링을 먼저 풀어요','info');snap();const type=S.op.dev[h];delete S.op.dev[h];delete S.op.nuts[h];UI.carry={kind:'op',key:type,count:1};commit();return say('본체를 다시 들었어요','info');}
     if (S.op.hmi && inRect(p, OP.cut, 4)) { snap(); S.op.hmi = false; UI.carry = { kind: 'op', key: 'hmi' }; say('HMI를 다시 들었어요', 'info'); return commit(); }
     return say('재료함에서 부품을 골라요', 'info');
   }
@@ -4786,7 +4785,7 @@ function tap0(p, e) {
   if (t === 'cut') {
     const z = zoneAt(p); if (z && S.op.labels[z.id]) { snap(); delete S.op.labels[z.id]; say('견출지를 뗐어요', 'info'); return commit(); }
     const h = opFrontHoleAt(p);
-    if(h&&S.op.dev[h]&&(S.op.nuts[h]||S.op.emsCaps[h]))return say('먼저 비상정지 캡과 뒷면 고정 링을 풀어요','info');
+    if(h&&S.op.dev[h]&&(S.op.nuts[h]||S.op.emsCaps[h]))return say('먼저 비상정지 캡과 앞면 고정 링을 풀어요','info');
     if (h && S.op.dev[h]) { snap(); delete S.op.dev[h]; for (const zz of OP_ZONES) if (zz.hole === h) delete S.op.labels[zz.id]; say('기기를 뺐어요', 'info'); return commit(); }
     return say('뺄 것이 없어요', 'info');
   }
@@ -5413,7 +5412,7 @@ function renderDemoSteps() {   // 시연 보기: 할 일을 체크박스로. 시
 }
 function renderSteps() {
   if(isPreparing())return renderPreparationSide();
-  if(S.setup&&!opPlateMounted()&&MODE!=='prac'){const hint=operatorAssemblyHint();$('#stepsTitle').textContent='HMI 철판 조립 → 상판 부착';$('#steps').innerHTML=stepsFor(0).map(k=>`<li class="${k.done?'done':'todo'}"><span class="tt">${k.title}</span><span class="pg">${k.n}/${k.m}</span></li>`).join('');$('#nextWrap').innerHTML=hint?`<div class="pr-card"><b>${esc(hint.tx)}</b><p>본체·HMI → 뒷면 고정 링 → 비상정지 캡 → 조립한 철판 부착</p></div>`:'';return;}
+  if(S.setup&&!opPlateMounted()&&MODE!=='prac'){const hint=operatorAssemblyHint();$('#stepsTitle').textContent='HMI 철판 조립 → 상판 부착';$('#steps').innerHTML=stepsFor(0).map(k=>`<li class="${k.done?'done':'todo'}"><span class="tt">${k.title}</span><span class="pg">${k.n}/${k.m}</span></li>`).join('');$('#nextWrap').innerHTML=hint?`<div class="pr-card"><b>${esc(hint.tx)}</b><p>본체·HMI → 앞면 고정 링 → 비상정지 캡 → 조립한 철판 부착</p></div>`:'';return;}
   if (DEMO.on) return renderDemoSteps();
   if (MODE === 'prac' && PRAC.L) return renderPracSide();
   if (MODE === 'fault') return renderFaultSide();
@@ -5533,7 +5532,15 @@ function drawPowerCable() {
 
 function world0() {
   let s = drawOpPlate();
-  for (const [hid, [x, y]] of Object.entries(OP.holes)) { const type = S.op.dev[hid],r=type==='bz'?18:type==='ems'?17:15.5; if (type) s += surfaceStart(x-r,y-r,r*2,r*2,type==='ems'?22:12,type==='bz'?'pale':'round-graphite',OPW.x,OPW.y)+(LIVE.on && OP_KIND[type] === 'lamp' ? drawLamp(x, y, type.slice(-1), !!LIVE.out[OP.answer[hid].sym]) : LIVE.on && type === 'ss' ? drawSS(x, y, LIVE.inp.ss) : type==='ems'&&!S.op.emsCaps[hid]?drawEmergencyActuator(x,y):drawOpDev(type,x,y))+SURFACE_END; else if (S.guide) s += T(x, y + 1.7, OP.answer[hid].sym, TX(4.8, '#ffffff', 'font-weight="700" fill-opacity=".6"')); }
+  for (const [hid, [x, y]] of Object.entries(OP.holes)) {
+    const type=S.op.dev[hid],nut=!!S.op.nuts[hid],r=type==='bz'?18:type==='ems'?17:15.5;
+    if(type){
+      const face=LIVE.on&&OP_KIND[type]==='lamp'?drawLamp(x,y,type.slice(-1),!!LIVE.out[OP.answer[hid].sym],nut)
+        :LIVE.on&&type==='ss'?drawSS(x,y,LIVE.inp.ss,nut)
+        :type==='ems'&&!S.op.emsCaps[hid]?drawEmergencyActuator(x,y,nut):drawOpDev(type,x,y,nut);
+      s+=surfaceStart(x-r,y-r,r*2,r*2,type==='ems'?22:12,type==='bz'?'pale':'round-graphite',OPW.x,OPW.y)+face+SURFACE_END;
+    }else if(S.guide)s+=T(x,y+1.7,OP.answer[hid].sym,TX(4.8,'#ffffff','font-weight="700" fill-opacity=".6"'));
+  }
   if (S.op.hmi) {
     const c = OP.cut, b = HMI_BZ(); s += drawHMI();
     if (!LIVE.out.HMI) s += projectFaceAt(c.x-8,c.y-8,c.w+16,c.h+16,18,R(c.x + 6, c.y + 6, c.w - 12, c.h - 12, 'fill="#05080a" fill-opacity=".93"') + T(c.x + c.w / 2, c.y + c.h / 2 + 4, 'HMI 전원 꺼짐', TX(9, '#5b6670', 'font-weight="700"')),OPW.x,OPW.y);
@@ -5599,7 +5606,7 @@ function renderWorld(geometryChanged = true) {
   const parts = [['conveyor', drawConveyor()], ...world123Parts(),...(S.setup?[['setup-plates',loosePrepMarkup()]]:[])];
   const fb = FLIP_BTN;   // 조작판 위: HMI(조작판) 뒤집기
   const flipBtn = R(fb.x, fb.y, fb.w, fb.h, 'rx="5" fill="#f3c11b" stroke="#8a6c00" stroke-width=".8"') + T(fb.x + fb.w / 2, fb.y + 16, S.opBack ? 'HMI 뒤집기 → 앞면' : 'HMI 뒤집기 → 뒷면', TX(10, '#261f00', 'font-weight="800"'));
-  const front = S.opBack||!opPlateAvailable()||operatorPlateHeld() ? '' : `<g transform="translate(${OPW.x} ${OPW.y})">${world0()}</g><text x="${OPW.x}" y="${OPW.y - 34}" class="cable-label" font-size="11" font-weight="700">조작판 앞면 (기기 끼우기, 견출지)</text><text x="${OPW.x}" y="${OPW.y - 22}" class="cable-label" font-size="6.5">배선은 HMI 뒤집기로 뒷면에서 해요</text>`;
+  const front = S.opBack||!opPlateAvailable()||operatorPlateHeld() ? '' : `<g transform="translate(${OPW.x} ${OPW.y})">${world0()}</g><text x="${OPW.x}" y="${OPW.y - 34}" class="cable-label" font-size="11" font-weight="700">조작판 앞면 (기기·고정 링 조립, 견출지)</text><text x="${OPW.x}" y="${OPW.y - 22}" class="cable-label" font-size="6.5">배선은 HMI 뒤집기로 뒷면에서 해요</text>`;
   parts.push(['flip',opPlateAvailable()&&!operatorPlateHeld()?flipBtn:''],['op-back',S.opBack&&opPlateAvailable()&&!operatorPlateHeld()?worldOp():'']);
   if(S.setup&&!opPlateMounted())parts.push(['op-target',R(opDockRect().x,opDockRect().y,OP.w,OP.h,'class="guide-slot" fill="none"')+T(opDockRect().x+OP.w/2,opDockRect().y+OP.h/2,'상판 HMI 부착 위치',TX(14,'#455047'))]);
   const ft = S.opBack ? null : opFrontTerms(), pts = (w, i) => !ft || !isOPWire(w) ? wirePts(w, i) : isExtWire(w) ? frontWirePts(w, i, ft) : null;   // 앞면: 조작판 안쪽끼리 선은 뒤에 가려진다
@@ -6784,15 +6791,13 @@ function demoScript() {   // 예시 채우기를 동작 하나 단위로 쪼갠�
   const frName = q => q.type === 'duct' ? SLOT[q.slot].name : `${ROW[RAIL_ROW[q.slot]].name} 찬넬 (${FRAME_TYPES[q.type].len})`;
   S = newState(true);syncRoom();
   try {
-    // 1. 내려놓은 HMI 철판: 본체 → 뒷면 고정 링 → 앞면 비상정지 캡 → 지지대
+    // 1. 내려놓은 HMI 철판: 본체 → 앞면 고정 링 → 앞면 비상정지 캡 → 지지대
     S.setup={status:'active',elapsed:0,opMounted:false,opPlate:hmiPrepPosition(),panelPlate:null};
     add(0,'HMI 철판을 상판에 내려놓고 조립 준비',[['set',['setup'],pClone(S.setup)]],{focus:OP_V,sub:'아직 지지대에 부착하지 않아요'});
     fillStage(0);
     add(0, 'HMI 끼우기 (가운데 큰 구멍)', [['set', ['op', 'hmi'], true]], { focus: OP_V, hl: { box: { x: OPW.x + OP.cut.x, y: OPW.y + OP.cut.y, w: OP.cut.w, h: OP.cut.h } } });
     for (const [h, a] of Object.entries(OP.answer)) { const [x, y] = OP.holes[h]; add(0, `${a.sym} 끼우기: ${OP_TYPES[a.type].name}`, [['set', ['op', 'dev', h], a.type]], { focus: OP_V, hl: { ring: { x: OPW.x + x, y: OPW.y + y, r: 17 } } }); }
-    add(0,'철판을 뒤집어 뒷면 보기',[['set',['opBack'],true]],{focus:OP_V});
-    for(const [h,a] of Object.entries(OP.answer)){const [x,y]=OP.holes[h];add(0,`${a.sym} 은색 고정 링 체결`,[['set',['op','nuts',h],true]],{focus:OP_V,hl:{ring:{x:OPW.x+OP.w-x,y:OPW.y+y,r:18}}});}
-    add(0,'철판을 앞면으로 돌리기',[['set',['opBack'],false]],{focus:OP_V});
+    for(const [h,a] of Object.entries(OP.answer)){const [x,y]=OP.holes[h];add(0,`${a.sym} 앞면 은색 고정 링 체결`,[['set',['op','nuts',h],true]],{focus:OP_V,hl:{ring:{x:OPW.x+x,y:OPW.y+y,r:18}}});}
     add(0,'고정한 비상정지 본체에 빨간 캡 끼우기',[['set',['op','emsCaps','h6'],true]],{focus:OP_V,hl:{ring:opHole('h6')}});
     for (const z of OP_ZONES) add(0, `견출지 "${z.expect}" 붙이기`, [['set', ['op', 'labels', z.id], z.expect]], { focus: OP_V, sub: z.small ? '셀렉터 스위치: 수동은 11시, 자동은 1시 방향' : '기기 바로 아래', hl: { box: { x: OPW.x + z.x, y: OPW.y + z.y, w: z.w, h: z.h } } });
     add(0,'조립한 HMI 철판을 상판 지지대에 부착',[['set',['setup','opMounted'],true],['set',['setup','opPlate'],null]],{focus:{x:roomLeft('robotTop')-ROOM_X,y:roomTop('robotTop')-ROOM_Y,w:ROOM.width,h:ROOM.height},hl:{box:opDockRect()}});
@@ -7376,7 +7381,7 @@ setInterval(() => {
 }, 1000);
 
 /* ---------- 모드: 연습(챕터별 한 가지씩) · 자유 · 시험 ---------- */
-const APP_VER = { v: '2.51.0', date: '2026.11.18', notes: ['웹 수정 · 설치 파일은 별도 배포 요청 때 업데이트', 'HMI 철판에 HMI·본체를 먼저 조립한 뒤 상판 지지대에 부착', '본체·뒷면 은색 고정 링·앞면 비상정지 캡을 각각 집어서 조립', '철판 구멍을 통해 아래 상판이 보이도록 수정 · 프로파일 T홈 표현 개선', '기존 준비 재료와 완성된 배선·채점·검사 기록 유지'] };
+const APP_VER = { v: '2.51.0', date: '2026.11.18', notes: ['웹 수정 · 설치 파일은 별도 배포 요청 때 업데이트', 'HMI 철판에 HMI·본체를 먼저 조립한 뒤 상판 지지대에 부착', '본체·앞면 은색 고정 링·앞면 비상정지 캡을 각각 집어서 조립', '고정 링 체결 시 렌즈 둘레를 은색 금속으로 표시 · 앞면에서 분리하면 검은 테두리 복원', '철판 구멍을 통해 아래 상판이 보이도록 수정 · 프로파일 T홈 표현 개선', '기존 준비 재료와 완성된 배선·채점·검사 기록 유지'] };
 const loadKey = k => { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && o.v === VERSION) return o; } catch (e) { /* 무시 */ } return null; };
 function migrateLampTies() {
   if (S.lampRouteV) return;
@@ -7627,7 +7632,7 @@ const PR_CH = [...GROUP_TITLE, '고장 찾기'];   // 연습 챕터 (7. 고장 �
   const L = (ch, t, d, o) => LESSONS.push({ ch, id: `${ch + 1}-${LESSONS.filter(x => x.ch === ch).length + 1}`, t, d, ...o });
   const R = () => pracRef();
   // 1. 조작판 (앞면)
-  L(0,'HMI 철판 조립 후 상판 부착','놓아 둔 철판에 HMI와 본체를 끼우고, 뒤집어 은색 고정 링을 체결한 뒤 비상정지 캡을 끼워요. 마지막으로 조립한 철판을 상판 지지대에 부착해요',{keys:['dev'],focus:P_V.op,
+  L(0,'HMI 철판 조립 후 상판 부착','놓아 둔 철판에 HMI와 본체를 끼우고, 앞면에서 은색 고정 링을 체결한 뒤 비상정지 캡을 끼워요. 마지막으로 조립한 철판을 상판 지지대에 부착해요',{keys:['dev'],focus:P_V.op,
     fill:()=>{S.op.hmi=true;S.op.dev={...R().op.dev};completeOperatorFasteners();if(S.setup){S.setup.opMounted=true;S.setup.opPlate=null;}},
     prog:()=>[opPlaced()+nOpNuts()+nEmergencyCaps()+(opPlateMounted()?1:0),23],goal:()=>opAssemblyComplete()&&opPlateMounted(),next:()=>operatorAssemblyHint()||P_DONE});
   L(0, '견출지 붙이기', '기기 바로 아래에 이름 견출지를 붙여요. SS는 수동(11시), 자동(1시)도 붙여요', { keys: ['labels'], focus: P_V.op,

@@ -409,6 +409,39 @@ test('exam and the first lesson prepare before assembly while old saved work kee
   assert.equal(await page.evaluate(()=>isPreparing()),false);assert.equal(await page.evaluate(()=>opPlateMounted()),true);assert.ok(await page.evaluate(()=>S.wires.length>100));assert.deepEqual(await page.evaluate(()=>({x:S.wood.x+ROOM_X,y:S.wood.y+ROOM_Y})),{x:380,y:300});
 });
 
+test('first assembly lesson and walkthrough fasten all rings on the front before the cap and plate mounting',async()=>{
+  const result=await page.evaluate(()=>{
+    const st=newState(false);st.setup={status:'active',elapsed:0,opMounted:false,opPlate:hmiPrepPosition(),panelPlate:null};
+    PRAC.L=LESSONS[0];PRAC.state='run';setMode('prac',st);PRAC.sig=pracSig();PRAC.good=JSON.stringify(S);
+    const take=k=>{if(UI.carry?.key!==k)trayTap(k);};
+    take('hmi');drop({x:OPW.x+OP.cut.x+OP.cut.w/2,y:OPW.y+OP.cut.y+OP.cut.h/2});
+    for(const[h,a]of Object.entries(OP.answer)){take(a.type);drop(opHole(h));}
+    const hint={tray:PRAC.cur.tray,flip:!!PRAC.cur.flip,tx:PRAC.cur.tx,point:PRAC.cur.hl.ring,expected:opHole('h1')};
+    const steps=stepsFor(0).map(k=>k.title);
+    take('opnut');for(const h of Object.keys(OP.holes))drop(opHole(h));
+    const capHint=PRAC.cur.tray;take('emscap');drop(opHole('h6'));
+    pickPrepObject('opplate');const dock=opDockRect();drop({x:dock.x+dock.w/2,y:dock.y+dock.h/2});
+    const lesson={state:PRAC.state,complete:opAssemblyComplete(),mounted:opPlateMounted(),back:S.opBack};
+    const demo=demoScript(),state=newState(true),rings=[];let cap=false,mounted=false;
+    for(const step of demo.filter(x=>x.st===0)){
+      demoApply(state,step.ops);
+      for(const op of step.ops){
+        if(op[1][0]==='op'&&op[1][1]==='nuts'){
+          const h=op[1][2];rings.push({back:state.opBack,body:!!state.op.dev[h],frontPoint:step.hl.ring.x===state.setup.opPlate.x-OP.w/2+OP.holes[h][0]&&step.hl.ring.y===state.setup.opPlate.y-OP.h/2+OP.holes[h][1]});
+        }
+        if(op[1][0]==='op'&&op[1][1]==='emsCaps')cap=!!state.op.nuts.h6&&!state.opBack;
+        if(op[1][0]==='setup'&&op[1][1]==='opMounted')mounted=Object.keys(state.op.nuts).length===10&&!!state.op.emsCaps.h6;
+      }
+    }
+    return{hint,steps,capHint,lesson,rings,cap,mounted};
+  });
+  assert.equal(result.hint.tray,'opnut');assert.equal(result.hint.flip,false);assert.match(result.hint.tx,/앞면/);assert.deepEqual(result.hint.point,result.hint.expected);
+  assert.ok(result.steps.some(t=>/앞면.*고정 링/.test(t)));assert.equal(result.capHint,'emscap');
+  assert.deepEqual(result.lesson,{state:'win',complete:true,mounted:true,back:false});
+  assert.equal(result.rings.length,10);for(const ring of result.rings)assert.deepEqual(ring,{back:false,body:true,frontPoint:true});
+  assert.equal(result.cap,true);assert.equal(result.mounted,true);
+});
+
 test('connected robot, floor and desk let the plate move by its rim while room objects stay put',async()=>{
   await page.evaluate(()=>{setMode('free',pClone(pracRef()));positionPanel(0,0);S.finished=true;S.tool='hand';disconnectForTransport();S.floor.push({id:'loose-test',kind:'dev',key:'relay',x:120,y:720});buildTerms();renderAll();fit();});
   await page.waitForTimeout(100);

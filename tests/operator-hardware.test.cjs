@@ -55,8 +55,13 @@ test('real pointer assembly inserts bodies before nuts and cap, then mounts the 
   await page.evaluate(()=>fitRoom('robotTop'));const dock=await page.evaluate(()=>opDockRect());await clickPoint({x:dock.x+dock.w/2,y:dock.y+dock.h/2});
   assert.equal(await page.evaluate(()=>opPlateMounted()),false);assert.equal(await page.evaluate(()=>UI.carry?.key),'opplate');
   await page.evaluate(()=>{returnCarry();fitOp();});await flip();await take('opnut');
+  await clickPoint(await hole('h1'));
+  assert.equal(await page.evaluate(()=>nOpNuts()),0);assert.match(await page.locator('#toast').textContent(),/앞면/);
+  assert.equal(await page.locator('#gWorld [data-op-locknut="mounted"]').count(),0);
+  await flip();
   for(const[h]of bodies)await clickPoint(await hole(h));
   assert.equal(await page.evaluate(()=>nOpNuts()),10);assert.equal(await page.locator('#gWorld [data-op-locknut="mounted"]').count(),10);
+  await flip();assert.equal(await page.locator('#gWorld [data-op-locknut="mounted"]').count(),0);
   await take('emscap');await clickPoint(await hole('h6'));assert.equal(await page.evaluate(()=>nEmergencyCaps()),0);await flip();await clickPoint(await hole('h6'));
   assert.equal(await page.evaluate(()=>opAssemblyComplete()),true);assert.equal(await page.evaluate(()=>opPlateMounted()),false);
   await page.reload();await page.waitForFunction(()=>window.SIM);await page.locator('[data-home="free"]').click();await page.evaluate(()=>fitOp());
@@ -67,13 +72,43 @@ test('real pointer assembly inserts bodies before nuts and cap, then mounts the 
   await page.evaluate(()=>undo());assert.equal(await page.evaluate(()=>opPlateMounted()),false);assert.equal(await page.evaluate(()=>opAssemblyComplete()),true);
 });
 
-test('removing a nut leaves its body in place and emergency caps come off before their nut',async()=>{
+test('front ring removal restores the black bezel, keeps the body and requires the emergency cap off first',async()=>{
   await page.evaluate(()=>{setMode('free',pClone(pracRef()));S.finished=true;LIVE.inp.mcb=false;S.tool='hand';S.opBack=false;renderAll();fitOp();});
   await clickPoint(await hole('h1'));assert.equal(await page.evaluate(()=>UI.carry),null);assert.equal(await page.evaluate(()=>S.op.dev.h1),'lampW');
+  await flip();await clickPoint(await hole('h1',14));
+  assert.equal(await page.evaluate(()=>UI.carry),null);assert.equal(await page.evaluate(()=>S.op.nuts.h1),true);
+  await flip();await clickPoint(await hole('h1',14));
+  assert.equal(await page.evaluate(()=>UI.carry?.key),'opnut');assert.equal(await page.evaluate(()=>S.op.dev.h1),'lampW');
+  assert.equal(await page.locator('#gWorld [data-op-lens="W"] [data-op-bezel="black"]').count(),1);
+  await page.evaluate(()=>undo());assert.equal(await page.evaluate(()=>S.op.nuts.h1),true);
+  await clickPoint(await hole('h1',14));await clickPoint(await hole('h1'));
+  assert.equal(await page.evaluate(()=>S.op.nuts.h1),true);assert.equal(await page.locator('#gWorld [data-op-lens="W"] [data-op-bezel="black"]').count(),0);
+  await clickPoint(await hole('h6',14));assert.equal(await page.evaluate(()=>UI.carry),null);assert.match(await page.locator('#toast').textContent(),/캡을 먼저/);
   await clickPoint(await hole('h6'));assert.equal(await page.evaluate(()=>UI.carry?.key),'emscap');assert.equal(await page.evaluate(()=>S.op.dev.h6),'ems');
-  await page.evaluate(()=>returnCarry());await flip();await clickPoint(await hole('h6',14));
+  await page.evaluate(()=>returnCarry());await clickPoint(await hole('h6',14));
   assert.equal(await page.evaluate(()=>UI.carry?.key),'opnut');assert.equal(await page.evaluate(()=>S.op.dev.h6),'ems');assert.equal(await page.evaluate(()=>!!S.op.nuts.h6),false);
-  await page.evaluate(()=>returnCarry());await flip();await clickPoint(await hole('h6'));assert.equal(await page.evaluate(()=>UI.carry?.key),'ems');
+  await page.evaluate(()=>returnCarry());await clickPoint(await hole('h6'));assert.equal(await page.evaluate(()=>UI.carry?.key),'ems');
+});
+
+test('front metal rings track fitting and removal for every operator with live and simplified graphics',async()=>{
+  const result=await page.evaluate(()=>{
+    setMode('free',pClone(pracRef()));S.opBack=false;
+    const variants=[];
+    for(const simple of [false,true]){
+      if(simple){for(const k of GRAPHICS_KEYS)SET[k]=false;applyGraphics();}
+      for(const live of [false,true]){
+        LIVE.on=live;completeOperatorFasteners();renderAll();
+        const fitted=document.createElement('div');fitted.innerHTML=world0();
+        const rings=[...fitted.querySelectorAll('[data-op-locknut="mounted"]')];
+        const rear=worldOp().includes('data-op-locknut="mounted"');
+        S.op.nuts={};renderAll();
+        const bare=document.createElement('div');bare.innerHTML=world0();
+        variants.push({rings:rings.length,metal:rings.every(r=>!!r.querySelector('[fill="url(#gChrome)"]')),rear,bare:bare.querySelectorAll('[data-op-locknut="mounted"]').length,black:bare.querySelectorAll('[data-op-bezel="black"]').length});
+      }
+    }
+    return variants;
+  });
+  for(const r of result)assert.deepEqual(r,{rings:10,metal:true,rear:false,bare:0,black:9});
 });
 
 test('v2.50 preparation saves split old kits once without losing original items or readiness',async()=>{
