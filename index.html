@@ -1665,12 +1665,57 @@ function controllerFaceMarkup(right){
 }
 function controllerTerminalPoint(bank,pin){const r=controllerGeometry().rect,k=ROOM.width/2400;return{x:STATION.x-ROOM_X+(r.x+(273+bank*32)/720*r.w)*k,y:ROOM.top-ROOM_Y+(r.y+(257+pin*11)/640*r.h)*k};}
 function controllerTerminalAt(p){if(!S.controllerRight)return null;let best=null;for(let bank=0;bank<10;bank++)for(let pin=0;pin<5;pin++){const q=controllerTerminalPoint(bank,pin),d=Math.hypot(q.x-p.x,q.y-p.y);if(d<tolMM(7)&&(!best||d<best.d))best={bank,pin,d};}return best;}
+function controllerSideMarkup(g){
+  const cover=!!S?.controllerRight,w=cover?360:720;
+  const key=['side',cover,SET.materials,g.bx,g.by,g.bw,g.bh,g.cz,g.back].join(':');
+  if(CONTROLLER_FACE_CACHE.has(key))return CONTROLLER_FACE_CACHE.get(key);
+  // The adjacent face follows the same physical depth and vanishing point as
+  // the housing. Project each feature so it stays on the side when rotated.
+  const point=(x,y)=>stationPoint(g.bx+g.bw,g.by+y/640*g.bh,g.cz+x/w*(g.back-g.cz));
+  const contour=ps=>ps.map(([x,y],i)=>{const p=point(x,y);return(i?'L':'M')+F(p.x)+' '+F(p.y);}).join('')+'Z';
+  const poly=(ps,fill,attrs='')=>`<path d="${contour(ps)}" fill="${fill}" stroke="#667378" stroke-width=".9" stroke-linejoin="round" ${attrs}/>`;
+  const rect=(x,y,b,h,fill,attrs='')=>poly([[x,y],[x+b,y],[x+b,y+h],[x,y+h]],fill,attrs);
+  const line=(x,y,X,Y,attrs)=>{const a=point(x,y),b=point(X,Y);return LN(a.x,a.y,b.x,b.y,attrs);};
+  const circle=(x,y,r,fill,attrs='')=>poly(Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return[x+Math.cos(a)*r,y+Math.sin(a)*r];}),fill,attrs);
+  const metal=SET.materials?'url(#controllerPhotoMetal)':'#bbc0c2',black=SET.materials?'url(#controllerPhotoBlack)':'#252a2d';
+  let s=`<g data-controller-adjacent-face="${cover?'perforated-cover':'open-service'}" pointer-events="none">`;
+  const opening=cover?[[47,64],[313,64],[313,155],[47,155]]:[[36,29],[684,29],[684,145],[36,145]];
+  s+=`<path data-controller-side-part="housing" d="${contour([[0,0],[w,0],[w,640],[0,640]])+contour(opening)}" fill-rule="evenodd" fill="${black}" stroke="#1c272b" stroke-width="1.2"/>`;
+  if(cover){
+    s+=rect(7,160,346,471,metal)+rect(27,193,306,423,'#b4bec0','data-controller-side-part="perforation"');
+    for(let y=200;y<611;y+=14)for(let x=34;x<330;x+=12)s+=circle(x,y,1.6,'#4b5358','style="stroke:none"');
+    s+=rect(71,553,219,43,'#101719')+rect(101,114,169,40,'#242b2e')+rect(143,113,46,10,'#d1bd54');
+    const cable=[[122,91],[126,134],[161,187],[190,265],[193,359],[177,469],[148,562],[126,632]];
+    s+=`<path data-controller-side-part="power-cable" d="${contour(cable).slice(0,-1)}" fill="none" stroke="#111719" stroke-width="5" stroke-linecap="round"/>`;
+  }else{
+    s+=rect(23,186,674,426,metal)+rect(32,199,656,396,'#9ca8ab')+rect(49,210,618,254,metal)
+      +rect(28,192,10,391,'#dde0dc')+rect(682,192,10,391,'#e1e2da')
+      +rect(76,230,17,7,'#182126')+rect(111,225,22,14,'#182126')+rect(242,245,426,88,'#1b2528');
+    for(let bank=0;bank<10;bank++){
+      const x=260+bank*32;s+=`<g data-controller-side-terminal-bank="${bank}">`+rect(x,250,23,65,'#347348')+rect(x+2,251,4,62,'#a0b99a');
+      for(let pin=0;pin<5;pin++){const y=257+pin*11;s+=rect(x+9,y-3,8,7,'#173f2b')+circle(x+13,y,1.7,'#bdc8aa',`data-controller-side-terminal="${bank}.${pin}"`);}
+      s+='</g>';
+    }
+    for(const y of [253,283])s+=rect(598,y,56,24,'#d4d7cf')+rect(604,y+5,37,13,'#acb8aa');
+    s+=`<g data-controller-side-part="shield">`+poly([[329,339],[650,340],[670,421],[348,422]],metal)+rect(347,421,323,161,metal)+line(349,428,666,428,'stroke="#e8edeb" stroke-width="1.5"')+'</g>'
+      +rect(45,507,246,77,metal)+rect(44,564,249,32,'#d9ddda');
+    for(let i=0;i<5;i++){
+      const x=64+i*44;s+=`<g data-controller-side-network-port="${i}">`+rect(x,570,30,18,'#122024')+rect(x+7,568,16,4,'#17252a');
+      for(let k=0;k<6;k++)s+=line(x+6+k*3,582,x+6+k*3,586,'stroke="#b7b19b" stroke-width=".7"');s+='</g>';
+    }
+    s+=rect(226,106,311,38,'#252d31')+rect(271,116,17,25,'#d8ba29')+rect(485,116,17,25,'#d4b227')
+      +line(251,113,251,88,'stroke="#d9dacf" stroke-width="3"')+line(251,88,518,88,'stroke="#d9dacf" stroke-width="3"')+line(518,88,518,113,'stroke="#d9dacf" stroke-width="3"')
+      +line(433,315,694,383,'stroke="#703b37" stroke-width="1.3"');
+    for(const x of [43,677])for(const y of [204,595])s+=circle(x,y,3.3,'#c3cdcf');
+  }
+  s+='</g>';CONTROLLER_FACE_CACHE.set(key,s);return s;
+}
 function robotController(){
   const g=controllerGeometry(),{bx,by,bw,bh,cz,back}=g;
   let s=`<g data-controller-view="${S?.controllerRight?'right':'front'}">`;
   if(SET.shadows)for(const x of [312,638])for(const z of [cz,back])s+=stationFace([[x,1480,z-.025],[x+56,1480,z-.025],[x+56,1480,z+.025],[x,1480,z+.025]],'#14231b','data-controller-contact="rail" fill-opacity=".28" style="stroke:none"');
   for(const x of [320,646])s+=stationFace([[x,1450,back],[x+40,1450,back],[x+40,1480,back],[x,1480,back]],'#18231f','data-controller-foot="rail"');
-  s+=stationFace([[bx,by,cz],[bx+bw,by,cz],[bx+bw,by,back],[bx,by,back]],'#242c2f')+stationFace([[bx+bw*.1,by,cz+.065],[bx+bw*.9,by,cz+.065],[bx+bw*.9,by,back-.065],[bx+bw*.1,by,back-.065]],'#101719')+stationFace([[bx+bw*.28,by+24,cz+.15],[bx+bw*.76,by+24,cz+.15],[bx+bw*.76,by+24,back-.12],[bx+bw*.28,by+24,back-.12]],'#30383b')+stationFace([[bx+bw,by,cz],[bx+bw,by+bh,cz],[bx+bw,by+bh,back],[bx+bw,by,back]],'#909c9f');
+  s+=stationFace([[bx,by,cz],[bx+bw,by,cz],[bx+bw,by,back],[bx,by,back]],'#242c2f')+stationFace([[bx+bw*.1,by,cz+.065],[bx+bw*.9,by,cz+.065],[bx+bw*.9,by,back-.065],[bx+bw*.1,by,back-.065]],'#101719')+stationFace([[bx+bw*.28,by+24,cz+.15],[bx+bw*.76,by+24,cz+.15],[bx+bw*.76,by+24,back-.12],[bx+bw*.28,by+24,back-.12]],'#30383b')+controllerSideMarkup(g);
   const width=S?.controllerRight?720:360,r=g.rect;
   s+=`<g data-station-controller="true" data-controller-side="${S?.controllerRight?'open-service':'perforated-cover'}" transform="translate(${F(r.x)} ${F(r.y)}) scale(${F(r.w/width)} ${F(r.h/640)})">`+controllerFaceMarkup(!!S?.controllerRight);
   if(S?.controllerRight&&UI.controllerPin)s+=C(273+UI.controllerPin.bank*32,257+UI.controllerPin.pin*11,5,'data-controller-selected-pin="true" fill="none" stroke="#f3c11b" stroke-width="2"');
@@ -7387,7 +7432,7 @@ setInterval(() => {
 }, 1000);
 
 /* ---------- 모드: 연습(챕터별 한 가지씩) · 자유 · 시험 ---------- */
-const APP_VER = { v: '2.51.0', date: '2026.11.18', notes: ['웹 수정 · 설치 파일은 별도 배포 요청 때 업데이트', 'HMI 철판에 HMI·본체를 먼저 조립한 뒤 상판 지지대에 부착', '본체·앞면 은색 고정 링·앞면 비상정지 캡을 각각 집어서 조립', '고정 링 체결 시 렌즈 둘레를 은색 금속으로 표시 · 앞면에서 분리하면 검은 테두리 복원', '전원 케이블·컨베이어를 책상·바닥·나무판 위에 배치', '철판 구멍을 통해 아래 상판이 보이도록 수정 · 프로파일 T홈 표현 개선', '기존 준비 재료와 완성된 배선·채점·검사 기록 유지'] };
+const APP_VER = { v: '2.51.0', date: '2026.11.18', notes: ['웹 수정 · 설치 파일은 별도 배포 요청 때 업데이트', 'HMI 철판에 HMI·본체를 먼저 조립한 뒤 상판 지지대에 부착', '본체·앞면 은색 고정 링·앞면 비상정지 캡을 각각 집어서 조립', '고정 링 체결 시 렌즈 둘레를 은색 금속으로 표시 · 앞면에서 분리하면 검은 테두리 복원', '전원 케이블·컨베이어를 책상·바닥·나무판 위에 배치', '로봇 제어기 앞면에서 보이는 옆면에 실제 기구 외형과 원근 표현', '철판 구멍을 통해 아래 상판이 보이도록 수정 · 프로파일 T홈 표현 개선', '기존 준비 재료와 완성된 배선·채점·검사 기록 유지'] };
 const loadKey = k => { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && o.v === VERSION) return o; } catch (e) { /* 무시 */ } return null; };
 function migrateLampTies() {
   if (S.lampRouteV) return;
