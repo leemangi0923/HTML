@@ -1525,6 +1525,60 @@ test('power cable is placed on the desk and its three colored leads connect indi
   assert.deepEqual(colors,['#925523','#287be0','#21a65a']);
 });
 
+test('inspection equipment can be placed by pointer on bare floor or wood and retain connections, score and saved positions',async()=>{
+  for(const wood of [false,true]){
+    await fullState();
+    for(const id of ['togTray','togSide'])if(await page.locator('#'+id).getAttribute('aria-expanded')==='true')await page.locator('#'+id).click();
+    await page.waitForTimeout(380);
+    const target=await page.evaluate(wood=>{
+      S.conveyor=null;S.convLeads={};S.cables={power:false};S.tbCover=false;LIVE.inp.mcb=false;S.tool='hand';
+      S.wood=wood?{x:380-ROOM_X,y:300-ROOM_Y}:null;buildTerms();renderAll();
+      return{conv:{x:380-ROOM_X,y:280-ROOM_Y},power:{x:180-ROOM_X,y:110-ROOM_Y}};
+    },wood);
+    await page.evaluate(()=>trayTap('conveyor'));await focusPoint(target.conv);await clickWorld(target.conv.x,target.conv.y);
+    assert.equal(await page.evaluate(()=>UI.carry),null);assert.equal(await page.evaluate(()=>!!S.conveyor),true);
+    await page.evaluate(()=>trayTap('power'));await focusPoint(target.power);await clickWorld(target.power.x,target.power.y);
+    assert.equal(await page.evaluate(()=>UI.carry),null);
+    const placed=await page.evaluate(()=>{
+      const bounds=[...conveyorBounds(S.conveyor),powerBounds(powerPlaced())],r=S.wood&&prepRect('wood',S.wood);
+      return{floor:bounds.every(b=>rectOnSurface(b,'floor')),wood:!!r&&bounds.every(b=>b.x>=r.x&&b.y>=r.y&&b.x+b.w<=r.x+r.w&&b.y+b.h<=r.y+r.h),conv:{...S.conveyor},power:{...powerPlaced()}};
+    });
+    assert.equal(placed.floor,true);assert.equal(placed.wood,wood);
+    await page.evaluate(()=>{for(const[k,,,t]of POWER_LEADS)connectPowerLead('PWR.'+k,t);for(const[k,t]of Object.entries(CV_REF))connectLead('CV.'+k,t);S.tool='hand';renderTools();});
+    const plug=await page.evaluate(()=>{const p=powerPlaced();return{x:p.x+82,y:p.y+20};});
+    await focusPoint(plug);await clickWorld(plug.x,plug.y);
+    const socket=await page.evaluate(()=>powerStripSocket(0));await focusPoint(socket);await clickWorld(socket.x,socket.y);
+    assert.equal(await page.evaluate(()=>S.cables.plugged),true);
+    assert.deepEqual(await functionalResults(),{checks:[],judge:[],operationPoints:18});
+    await page.evaluate(()=>{trayTap('tbcover');const r=tbRect();drop({x:r.x+r.w/2,y:r.y+r.h/2});takeJudge();save();});
+    assert.equal(await page.evaluate(()=>judgeRan()),true);assert.equal(await page.evaluate(()=>scoreSheet().total),30);
+    await page.reload();await page.waitForFunction(()=>window.SIM);await page.locator('[data-home="free"]').click();await page.evaluate(()=>{clearInterval(LIVE.timer);});
+    assert.deepEqual(await page.evaluate(()=>({conv:S.conveyor,power:powerPlaced()})),{conv:placed.conv,power:placed.power});
+    assert.equal(await page.evaluate(()=>judgeRan()),true);assert.equal(await page.evaluate(()=>scoreSheet().total),30);
+  }
+});
+
+test('inspection placement still rejects collisions, surface edges and robot areas without consuming carried stock',async()=>{
+  const result=await page.evaluate(()=>{
+    setMode('free',newState(false));positionPanel(ROOM.deskPanelX,ROOM.deskPanelY);S.finished=true;
+    const local=(x,y)=>({x:x-ROOM_X,y:y-ROOM_Y});
+    const blocked=[];
+    for(const[kind,key]of [['cable','power'],['conveyor','conveyor']]){
+      for(const p of [local(300,roomTop('desk')+250),local(700,-35),local(roomRight('floor')-10,300),local(380,ROOM.top),local(ROOM.robotLeft+500,300),local(ROOM.robotTopLeft+500,roomTop('robotTop')+300)]){
+        UI.carry={kind,key,count:1};const before=JSON.stringify([S.cables,S.conveyor]);drop(p);
+        blocked.push(before===JSON.stringify([S.cables,S.conveyor])&&UI.carry?.key===key&&UI.carry.count===1);UI.carry=null;
+      }
+    }
+    const p=local(380,280);S.conveyor={x:p.x-CONV.L/2,y:p.y-CVW.bw/2};
+    UI.carry={kind:'cable',key:'power',count:1};drop(p);const collision=!powerPlaced()&&UI.carry?.key==='power';UI.carry=null;S.conveyor=null;
+    S.cables={power:false,powerPlaced:local(180,110),powerLeads:{}};
+    UI.carry={kind:'conveyor',key:'conveyor',count:1};const overlap=local(380,150);drop(overlap);
+    return{blocked,collision,otherCollision:!S.conveyor&&UI.carry?.key==='conveyor',preview:ghost(overlap).includes('opacity="0.45"')};
+  });
+  assert.equal(result.blocked.length,12);assert.ok(result.blocked.every(Boolean),JSON.stringify(result));
+  assert.equal(result.collision,true);assert.equal(result.otherCollision,true);assert.equal(result.preview,true);
+});
+
 test('alternative wire list is informational and never marks a nonexample pair wrong', async () => {
   await fullState();await remapTB({'18':19,'19':18});
   await page.locator('#btnWires').click();
@@ -1864,20 +1918,22 @@ test('legacy relocated power keeps actual terminals and inspection record during
   assert.deepEqual(await functionalResults(),{checks:[],judge:[],operationPoints:18});
 });
 
-test('power practice lesson accepts desk placement and R T E connection one at a time',async()=>{
-  const r=await page.evaluate(()=>{
-    const L=LESSONS.find(l=>l.t.includes('전원 케이블')),st=pracSetup(L);
-    setMode('prac',st);PRAC.L=L;PRAC.state='run';PRAC.cur=null;PRAC.sig=pracSig();PRAC.good=JSON.stringify(S);renderAll();
-    UI.carry={kind:'cable',key:'power',count:1};const h=L.next().hl.ring;dropCable({x:h.x,y:h.y});
-    const afterDrop=PRAC.state;
-    S.cables.outlet={...OUTLET_POS};S.cables.plugged=true;for(const [k,,,t] of POWER_LEADS)connectPowerLead('PWR.'+k,t);
-    return {afterDrop,state:PRAC.state,complete:L.goal(),leads:powerLeadMap(S.cables)};
-  });
-  assert.deepEqual(r,{afterDrop:'run',state:'win',complete:true,leads:{R:'TB.1.b',T:'TB.2.b',E:'TB.3.b'}});
-  const conveyor=await page.evaluate(()=>{
-    const L=LESSONS.find(l=>l.t==='컨베이어 내려놓기'),st=pracSetup(L);setMode('prac',st);PRAC.L=L;PRAC.state='run';PRAC.cur=null;PRAC.sig=pracSig();PRAC.good=JSON.stringify(S);
-    const h=L.next().hl.ring;UI.carry={kind:'conveyor',key:'conveyor',count:1};dropConveyor({x:h.x,y:h.y});return{state:PRAC.state,complete:L.goal(),fits:!!S.conveyor&&conveyorBounds(S.conveyor).every(r=>rectOnSurface(r,'desk')),carry:UI.carry};
-  });assert.deepEqual(conveyor,{state:'win',complete:true,fits:true,carry:null});
+test('power and conveyor practice accept desk or floor placement and individual lead connections',async()=>{
+  for(const floor of [false,true]){
+    const r=await page.evaluate(floor=>{
+      const L=LESSONS.find(l=>l.t.includes('전원 케이블')),st=pracSetup(L);
+      setMode('prac',st);PRAC.L=L;PRAC.state='run';PRAC.cur=null;PRAC.sig=pracSig();PRAC.good=JSON.stringify(S);renderAll();
+      UI.carry={kind:'cable',key:'power',count:1};const h=floor?{x:180-ROOM_X,y:110-ROOM_Y}:L.next().hl.ring;dropCable({x:h.x,y:h.y});
+      const afterDrop=PRAC.state;
+      S.cables.outlet={...OUTLET_POS};S.cables.plugged=true;for(const [k,,,t] of POWER_LEADS)connectPowerLead('PWR.'+k,t);
+      return {afterDrop,state:PRAC.state,complete:L.goal(),leads:powerLeadMap(S.cables)};
+    },floor);
+    assert.deepEqual(r,{afterDrop:'run',state:'win',complete:true,leads:{R:'TB.1.b',T:'TB.2.b',E:'TB.3.b'}});
+    const conveyor=await page.evaluate(floor=>{
+      const L=LESSONS.find(l=>l.t==='컨베이어 내려놓기'),st=pracSetup(L);setMode('prac',st);PRAC.L=L;PRAC.state='run';PRAC.cur=null;PRAC.sig=pracSig();PRAC.good=JSON.stringify(S);
+      const h=floor?{x:380-ROOM_X,y:280-ROOM_Y}:L.next().hl.ring;UI.carry={kind:'conveyor',key:'conveyor',count:1};dropConveyor({x:h.x,y:h.y});return{state:PRAC.state,complete:L.goal(),fits:!!S.conveyor&&conveyorBounds(S.conveyor).every(r=>rectOnSurface(r,floor?'floor':'desk')),carry:UI.carry};
+    },floor);assert.deepEqual(conveyor,{state:'win',complete:true,fits:true,carry:null});
+  }
 });
 
 
