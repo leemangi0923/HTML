@@ -1,0 +1,2990 @@
+{
+  "schema": 1,
+  "units": "mm",
+  "panel_mm": [760, 600],
+  "panel_source": "godot-workshop/assets/layout.json",
+  "frames": [
+    {
+      "type": "duct",
+      "x": 40,
+      "y": 0,
+      "w": 40,
+      "h": 600
+    },
+    {
+      "type": "duct",
+      "x": 680,
+      "y": 0,
+      "w": 40,
+      "h": 600
+    },
+    {
+      "type": "duct",
+      "x": 80,
+      "y": 0,
+      "w": 600,
+      "h": 40
+    },
+    {
+      "type": "duct",
+      "x": 80,
+      "y": 240,
+      "w": 600,
+      "h": 40
+    },
+    {
+      "type": "duct",
+      "x": 80,
+      "y": 400,
+      "w": 600,
+      "h": 40
+    },
+    {
+      "type": "duct",
+      "x": 80,
+      "y": 560,
+      "w": 600,
+      "h": 40
+    },
+    {
+      "type": "ch500",
+      "x": 92.5,
+      "y": 122.5,
+      "w": 500,
+      "h": 35
+    },
+    {
+      "type": "ch575",
+      "x": 92.5,
+      "y": 322.5,
+      "w": 575,
+      "h": 35
+    },
+    {
+      "type": "ch575",
+      "x": 92.5,
+      "y": 482.5,
+      "w": 575,
+      "h": 35
+    }
+  ],
+  "devices": [
+    {
+      "id": "MCB",
+      "model": "mcb",
+      "xy_mm": [101.5, 99]
+    },
+    {
+      "id": "FS1",
+      "model": "fuse",
+      "xy_mm": [156.7, 100]
+    },
+    {
+      "id": "FS2",
+      "model": "fuse",
+      "xy_mm": [212.7, 100]
+    },
+    {
+      "id": "SMPS",
+      "model": "smps",
+      "xy_mm": [268.7, 92.5]
+    },
+    {
+      "id": "PLC",
+      "model": "plc",
+      "xy_mm": [338.7, 92.5]
+    },
+    {
+      "id": "POS",
+      "model": "pos",
+      "xy_mm": [458.7, 92.5]
+    },
+    {
+      "id": "R1",
+      "model": "relay",
+      "xy_mm": [101.5, 302.5]
+    },
+    {
+      "id": "R2",
+      "model": "relay",
+      "xy_mm": [132.5, 302.5]
+    },
+    {
+      "id": "R3",
+      "model": "relay",
+      "xy_mm": [163.5, 302.5]
+    },
+    {
+      "id": "R4",
+      "model": "relay",
+      "xy_mm": [194.5, 302.5]
+    },
+    {
+      "id": "R5",
+      "model": "relay",
+      "xy_mm": [225.5, 302.5]
+    },
+    {
+      "id": "R6",
+      "model": "relay",
+      "xy_mm": [256.5, 302.5]
+    },
+    {
+      "id": "T1",
+      "model": "timer",
+      "xy_mm": [313.5, 304]
+    },
+    {
+      "id": "T2",
+      "model": "timer",
+      "xy_mm": [353.5, 304]
+    },
+    {
+      "id": "T3",
+      "model": "timer",
+      "xy_mm": [393.5, 304]
+    },
+    {
+      "id": "XTB1",
+      "model": "xtb40",
+      "xy_mm": [459.5, 318]
+    },
+    {
+      "id": "TB",
+      "model": "tb",
+      "xy_mm": [101.5, 479]
+    },
+    {
+      "id": "XTB2",
+      "model": "xtb50",
+      "xy_mm": [469.5, 478]
+    },
+    {
+      "id": "SV",
+      "model": "servo",
+      "xy_mm": [615, 60]
+    }
+  ],
+  "types": {
+    "mcb": {
+      "name": "2극 차단기",
+      "appearance": "LS BK63H · 사진 반영 기록",
+      "outline_mm": [35.2, 82],
+      "profile_estimated": true,
+      "case_box_mm": [0, 34, 13, 35.2, 27, 56],
+      "cell_mm": [12, 10],
+      "pin_source": "godot-workshop/assets/layout.json",
+      "ports": [
+        {
+          "key": "T1",
+          "mark": "1",
+          "tool": "screw",
+          "contact_mm": [8.8, 34, 6],
+          "mouth_mm": [8.8, 30.2, 1.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [8.8, 34, 6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "T2",
+          "mark": "3",
+          "tool": "screw",
+          "contact_mm": [26.4, 34, 6],
+          "mouth_mm": [26.4, 30.2, 1.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [26.4, 34, 6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B1",
+          "mark": "2",
+          "tool": "screw",
+          "contact_mm": [8.8, 34, 76],
+          "mouth_mm": [8.8, 30.2, 81.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [8.8, 34, 76],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B2",
+          "mark": "4",
+          "tool": "screw",
+          "contact_mm": [26.4, 34, 76],
+          "mouth_mm": [26.4, 30.2, 81.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [26.4, 34, 76],
+          "tool_axis": [0, 1, 0]
+        }
+      ]
+    },
+    "fuse": {
+      "name": "퓨즈 홀더",
+      "appearance": "기존 웹 모델 · 30mm 유리관",
+      "outline_mm": [36, 80],
+      "profile_estimated": true,
+      "case_box_mm": [0, 28, 13, 36, 12, 54],
+      "cell_mm": [13, 10],
+      "pin_source": "godot-workshop/assets/layout.json",
+      "ports": [
+        {
+          "key": "T1",
+          "mark": "T1",
+          "tool": "screw",
+          "contact_mm": [9, 27, 6],
+          "mouth_mm": [9, 23.2, 1.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [9, 27, 6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "T2",
+          "mark": "T2",
+          "tool": "screw",
+          "contact_mm": [27, 27, 6],
+          "mouth_mm": [27, 23.2, 1.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [27, 27, 6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B1",
+          "mark": "B1",
+          "tool": "screw",
+          "contact_mm": [9, 27, 74],
+          "mouth_mm": [9, 23.2, 79.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [9, 27, 74],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B2",
+          "mark": "B2",
+          "tool": "screw",
+          "contact_mm": [27, 27, 74],
+          "mouth_mm": [27, 23.2, 79.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [27, 27, 74],
+          "tool_axis": [0, 1, 0]
+        }
+      ]
+    },
+    "smps": {
+      "name": "스위칭 전원",
+      "appearance": "Autonics SPB-120-24 · 사진 반영 기록",
+      "outline_mm": [50, 95],
+      "profile_estimated": true,
+      "case_box_mm": [0, 40, 15, 50, 19, 65],
+      "cell_mm": [9, 10],
+      "pin_source": "godot-workshop/assets/layout.json",
+      "ports": [
+        {
+          "key": "V1",
+          "mark": "+V",
+          "tool": "screw",
+          "contact_mm": [9, 41, 6],
+          "mouth_mm": [9, 37.2, 1.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [9, 41, 6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "V2",
+          "mark": "+V",
+          "tool": "screw",
+          "contact_mm": [19, 41, 6],
+          "mouth_mm": [19, 37.2, 1.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [19, 41, 6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "G1",
+          "mark": "-V",
+          "tool": "screw",
+          "contact_mm": [31, 41, 6],
+          "mouth_mm": [31, 37.2, 1.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [31, 41, 6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "G2",
+          "mark": "-V",
+          "tool": "screw",
+          "contact_mm": [41, 41, 6],
+          "mouth_mm": [41, 37.2, 1.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [41, 41, 6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "L",
+          "mark": "L",
+          "tool": "screw",
+          "contact_mm": [10, 41, 89],
+          "mouth_mm": [10, 37.2, 94.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [10, 41, 89],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "N",
+          "mark": "N",
+          "tool": "screw",
+          "contact_mm": [22, 41, 89],
+          "mouth_mm": [22, 37.2, 94.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [22, 41, 89],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "FG",
+          "mark": "FG",
+          "tool": "screw",
+          "contact_mm": [34, 41, 89],
+          "mouth_mm": [34, 37.2, 94.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [34, 41, 89],
+          "tool_axis": [0, 1, 0]
+        }
+      ]
+    },
+    "plc": {
+      "name": "PLC",
+      "appearance": "LS XGB · XBC-DR32H 사진 외형",
+      "outline_mm": [120, 95],
+      "profile_estimated": true,
+      "case_box_mm": [0, 31, 17, 120, 14, 61],
+      "cell_mm": [8.2, 5.7],
+      "pin_source": "godot-workshop/assets/layout.json",
+      "ports": [
+        {
+          "key": "RX",
+          "mark": "RX",
+          "tool": "screw",
+          "contact_mm": [4.5, 33, 4.3],
+          "mouth_mm": [4.5, 29.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [4.5, 33, 4.3],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "TX",
+          "mark": "TX",
+          "tool": "screw",
+          "contact_mm": [13.9, 33, 4.3],
+          "mouth_mm": [13.9, 29.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [13.9, 33, 4.3],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "SG",
+          "mark": "SG",
+          "tool": "screw",
+          "contact_mm": [23.3, 33, 4.3],
+          "mouth_mm": [23.3, 29.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [23.3, 33, 4.3],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P01",
+          "mark": "P01",
+          "tool": "screw",
+          "contact_mm": [32.7, 33, 4.3],
+          "mouth_mm": [32.7, 29.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [32.7, 33, 4.3],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P03",
+          "mark": "P03",
+          "tool": "screw",
+          "contact_mm": [42.1, 33, 4.3],
+          "mouth_mm": [42.1, 29.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [42.1, 33, 4.3],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P05",
+          "mark": "P05",
+          "tool": "screw",
+          "contact_mm": [51.5, 33, 4.3],
+          "mouth_mm": [51.5, 29.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [51.5, 33, 4.3],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P07",
+          "mark": "P07",
+          "tool": "screw",
+          "contact_mm": [60.9, 33, 4.3],
+          "mouth_mm": [60.9, 29.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [60.9, 33, 4.3],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P09",
+          "mark": "P09",
+          "tool": "screw",
+          "contact_mm": [70.3, 33, 4.3],
+          "mouth_mm": [70.3, 29.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [70.3, 33, 4.3],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P0B",
+          "mark": "P0B",
+          "tool": "screw",
+          "contact_mm": [79.7, 33, 4.3],
+          "mouth_mm": [79.7, 29.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [79.7, 33, 4.3],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P0D",
+          "mark": "P0D",
+          "tool": "screw",
+          "contact_mm": [89.1, 33, 4.3],
+          "mouth_mm": [89.1, 29.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [89.1, 33, 4.3],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P0F",
+          "mark": "P0F",
+          "tool": "screw",
+          "contact_mm": [98.5, 33, 4.3],
+          "mouth_mm": [98.5, 29.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [98.5, 33, 4.3],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "24G",
+          "mark": "24G",
+          "tool": "screw",
+          "contact_mm": [107.9, 33, 4.3],
+          "mouth_mm": [107.9, 29.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [107.9, 33, 4.3],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "485P",
+          "mark": "485+",
+          "tool": "screw",
+          "contact_mm": [9.2, 33, 10.9],
+          "mouth_mm": [9.2, 29.2, 8.05],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [9.2, 33, 10.9],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "485N",
+          "mark": "485-",
+          "tool": "screw",
+          "contact_mm": [18.6, 33, 10.9],
+          "mouth_mm": [18.6, 29.2, 8.05],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [18.6, 33, 10.9],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P00",
+          "mark": "P00",
+          "tool": "screw",
+          "contact_mm": [28, 33, 10.9],
+          "mouth_mm": [28, 29.2, 8.05],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [28, 33, 10.9],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P02",
+          "mark": "P02",
+          "tool": "screw",
+          "contact_mm": [37.4, 33, 10.9],
+          "mouth_mm": [37.4, 29.2, 8.05],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [37.4, 33, 10.9],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P04",
+          "mark": "P04",
+          "tool": "screw",
+          "contact_mm": [46.8, 33, 10.9],
+          "mouth_mm": [46.8, 29.2, 8.05],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [46.8, 33, 10.9],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P06",
+          "mark": "P06",
+          "tool": "screw",
+          "contact_mm": [56.2, 33, 10.9],
+          "mouth_mm": [56.2, 29.2, 8.05],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [56.2, 33, 10.9],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P08",
+          "mark": "P08",
+          "tool": "screw",
+          "contact_mm": [65.6, 33, 10.9],
+          "mouth_mm": [65.6, 29.2, 8.05],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [65.6, 33, 10.9],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P0A",
+          "mark": "P0A",
+          "tool": "screw",
+          "contact_mm": [75, 33, 10.9],
+          "mouth_mm": [75, 29.2, 8.05],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [75, 33, 10.9],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P0C",
+          "mark": "P0C",
+          "tool": "screw",
+          "contact_mm": [84.4, 33, 10.9],
+          "mouth_mm": [84.4, 29.2, 8.05],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [84.4, 33, 10.9],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P0E",
+          "mark": "P0E",
+          "tool": "screw",
+          "contact_mm": [93.8, 33, 10.9],
+          "mouth_mm": [93.8, 29.2, 8.05],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [93.8, 33, 10.9],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "ICOM0",
+          "mark": "COM0",
+          "tool": "screw",
+          "contact_mm": [103.2, 33, 10.9],
+          "mouth_mm": [103.2, 29.2, 8.05],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [103.2, 33, 10.9],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "24V",
+          "mark": "24V",
+          "tool": "screw",
+          "contact_mm": [112.6, 33, 10.9],
+          "mouth_mm": [112.6, 29.2, 8.05],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [112.6, 33, 10.9],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "L",
+          "mark": "L",
+          "tool": "screw",
+          "contact_mm": [7.32, 33, 84],
+          "mouth_mm": [7.32, 29.2, 86.85],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [7.32, 33, 84],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "N",
+          "mark": "N",
+          "tool": "screw",
+          "contact_mm": [16.72, 33, 84],
+          "mouth_mm": [16.72, 29.2, 86.85],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [16.72, 33, 84],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P20",
+          "mark": "P20",
+          "tool": "screw",
+          "contact_mm": [26.12, 33, 84],
+          "mouth_mm": [26.12, 29.2, 86.85],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [26.12, 33, 84],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P22",
+          "mark": "P22",
+          "tool": "screw",
+          "contact_mm": [35.52, 33, 84],
+          "mouth_mm": [35.52, 29.2, 86.85],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [35.52, 33, 84],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "COM0",
+          "mark": "COM0",
+          "tool": "screw",
+          "contact_mm": [44.92, 33, 84],
+          "mouth_mm": [44.92, 29.2, 86.85],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [44.92, 33, 84],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P25",
+          "mark": "P25",
+          "tool": "screw",
+          "contact_mm": [54.32, 33, 84],
+          "mouth_mm": [54.32, 29.2, 86.85],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [54.32, 33, 84],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P27",
+          "mark": "P27",
+          "tool": "screw",
+          "contact_mm": [63.72, 33, 84],
+          "mouth_mm": [63.72, 29.2, 86.85],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [63.72, 33, 84],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P28",
+          "mark": "P28",
+          "tool": "screw",
+          "contact_mm": [73.12, 33, 84],
+          "mouth_mm": [73.12, 29.2, 86.85],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [73.12, 33, 84],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P2A",
+          "mark": "P2A",
+          "tool": "screw",
+          "contact_mm": [82.52, 33, 84],
+          "mouth_mm": [82.52, 29.2, 86.85],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [82.52, 33, 84],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "COM2",
+          "mark": "COM2",
+          "tool": "screw",
+          "contact_mm": [91.92, 33, 84],
+          "mouth_mm": [91.92, 29.2, 86.85],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [91.92, 33, 84],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P2D",
+          "mark": "P2D",
+          "tool": "screw",
+          "contact_mm": [101.32, 33, 84],
+          "mouth_mm": [101.32, 29.2, 86.85],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [101.32, 33, 84],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P2F",
+          "mark": "P2F",
+          "tool": "screw",
+          "contact_mm": [110.72, 33, 84],
+          "mouth_mm": [110.72, 29.2, 86.85],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [110.72, 33, 84],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "PE",
+          "mark": "PE",
+          "tool": "screw",
+          "contact_mm": [12.02, 33, 90.6],
+          "mouth_mm": [12.02, 29.2, 93.45],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [12.02, 33, 90.6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P",
+          "mark": "P",
+          "tool": "screw",
+          "contact_mm": [21.42, 33, 90.6],
+          "mouth_mm": [21.42, 29.2, 93.45],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [21.42, 33, 90.6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P21",
+          "mark": "P21",
+          "tool": "screw",
+          "contact_mm": [30.82, 33, 90.6],
+          "mouth_mm": [30.82, 29.2, 93.45],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [30.82, 33, 90.6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P23",
+          "mark": "P23",
+          "tool": "screw",
+          "contact_mm": [40.22, 33, 90.6],
+          "mouth_mm": [40.22, 29.2, 93.45],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [40.22, 33, 90.6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P24",
+          "mark": "P24",
+          "tool": "screw",
+          "contact_mm": [49.62, 33, 90.6],
+          "mouth_mm": [49.62, 29.2, 93.45],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [49.62, 33, 90.6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P26",
+          "mark": "P26",
+          "tool": "screw",
+          "contact_mm": [59.02, 33, 90.6],
+          "mouth_mm": [59.02, 29.2, 93.45],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [59.02, 33, 90.6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "COM1",
+          "mark": "COM1",
+          "tool": "screw",
+          "contact_mm": [68.42, 33, 90.6],
+          "mouth_mm": [68.42, 29.2, 93.45],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [68.42, 33, 90.6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P29",
+          "mark": "P29",
+          "tool": "screw",
+          "contact_mm": [77.82, 33, 90.6],
+          "mouth_mm": [77.82, 29.2, 93.45],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [77.82, 33, 90.6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P2B",
+          "mark": "P2B",
+          "tool": "screw",
+          "contact_mm": [87.22, 33, 90.6],
+          "mouth_mm": [87.22, 29.2, 93.45],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [87.22, 33, 90.6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P2C",
+          "mark": "P2C",
+          "tool": "screw",
+          "contact_mm": [96.62, 33, 90.6],
+          "mouth_mm": [96.62, 29.2, 93.45],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [96.62, 33, 90.6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "P2E",
+          "mark": "P2E",
+          "tool": "screw",
+          "contact_mm": [106.02, 33, 90.6],
+          "mouth_mm": [106.02, 29.2, 93.45],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [106.02, 33, 90.6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "COM3",
+          "mark": "COM3",
+          "tool": "screw",
+          "contact_mm": [115.42, 33, 90.6],
+          "mouth_mm": [115.42, 29.2, 93.45],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [115.42, 33, 90.6],
+          "tool_axis": [0, 1, 0]
+        }
+      ]
+    },
+    "pos": {
+      "name": "위치결정 카드",
+      "appearance": "기존 웹 PLC 결합 외형",
+      "outline_mm": [22, 95],
+      "profile_estimated": true,
+      "case_box_mm": [0, 32, 0, 22, 13, 95],
+      "cell_mm": [7, 6],
+      "pin_source": "godot-workshop/assets/layout.json",
+      "ports": []
+    },
+    "relay": {
+      "name": "릴레이와 소켓",
+      "appearance": "KH-RS-14M · 기존 웹 및 1단계 모델",
+      "outline_mm": [31, 75],
+      "profile_estimated": true,
+      "case_box_mm": [2.5, 12, 17.7, 26, 21, 39.6],
+      "cell_mm": [6.7, 7.1],
+      "pin_source": "godot-workshop/assets/layout.json",
+      "ports": [
+        {
+          "key": "5",
+          "mark": "5",
+          "tool": "screw",
+          "contact_mm": [26.4, 13, 5],
+          "mouth_mm": [26.4, 9.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [26.4, 13, 5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "6",
+          "mark": "6",
+          "tool": "screw",
+          "contact_mm": [19.1, 13, 5],
+          "mouth_mm": [19.1, 9.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [19.1, 13, 5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "7",
+          "mark": "7",
+          "tool": "screw",
+          "contact_mm": [11.8, 13, 5],
+          "mouth_mm": [11.8, 9.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [11.8, 13, 5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "8",
+          "mark": "8",
+          "tool": "screw",
+          "contact_mm": [4.5, 13, 5],
+          "mouth_mm": [4.5, 9.2, 1.45],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [4.5, 13, 5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "1",
+          "mark": "1",
+          "tool": "screw",
+          "contact_mm": [26.4, 13, 13.5],
+          "mouth_mm": [26.4, 9.2, 9.95],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [26.4, 13, 13.5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "2",
+          "mark": "2",
+          "tool": "screw",
+          "contact_mm": [19.1, 13, 13.5],
+          "mouth_mm": [19.1, 9.2, 9.95],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [19.1, 13, 13.5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "3",
+          "mark": "3",
+          "tool": "screw",
+          "contact_mm": [11.8, 13, 13.5],
+          "mouth_mm": [11.8, 9.2, 9.95],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [11.8, 13, 13.5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "4",
+          "mark": "4",
+          "tool": "screw",
+          "contact_mm": [4.5, 13, 13.5],
+          "mouth_mm": [4.5, 9.2, 9.95],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [4.5, 13, 13.5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "14",
+          "mark": "14",
+          "tool": "screw",
+          "contact_mm": [4.5, 13, 61.5],
+          "mouth_mm": [4.5, 9.2, 65.05],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [4.5, 13, 61.5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "13",
+          "mark": "13",
+          "tool": "screw",
+          "contact_mm": [26.4, 13, 61.5],
+          "mouth_mm": [26.4, 9.2, 65.05],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [26.4, 13, 61.5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "9",
+          "mark": "9",
+          "tool": "screw",
+          "contact_mm": [26.4, 13, 70],
+          "mouth_mm": [26.4, 9.2, 73.55],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [26.4, 13, 70],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "10",
+          "mark": "10",
+          "tool": "screw",
+          "contact_mm": [19.1, 13, 70],
+          "mouth_mm": [19.1, 9.2, 73.55],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [19.1, 13, 70],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "11",
+          "mark": "11",
+          "tool": "screw",
+          "contact_mm": [11.8, 13, 70],
+          "mouth_mm": [11.8, 9.2, 73.55],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [11.8, 13, 70],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "12",
+          "mark": "12",
+          "tool": "screw",
+          "contact_mm": [4.5, 13, 70],
+          "mouth_mm": [4.5, 9.2, 73.55],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [4.5, 13, 70],
+          "tool_axis": [0, 1, 0]
+        }
+      ]
+    },
+    "timer": {
+      "name": "타이머와 소켓",
+      "appearance": "KH-TDR-R8 · 기존 웹 모델",
+      "outline_mm": [40, 72],
+      "profile_estimated": true,
+      "case_box_mm": [4, 15, 14, 32, 27, 44],
+      "cell_mm": [8.0, 9],
+      "pin_source": "godot-workshop/assets/layout.json",
+      "ports": [
+        {
+          "key": "6",
+          "mark": "6",
+          "tool": "screw",
+          "contact_mm": [6, 15, 6],
+          "mouth_mm": [6, 11.2, 1.5],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [6, 15, 6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "5",
+          "mark": "5",
+          "tool": "screw",
+          "contact_mm": [15.4, 15, 6],
+          "mouth_mm": [15.4, 11.2, 1.5],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [15.4, 15, 6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "4",
+          "mark": "4",
+          "tool": "screw",
+          "contact_mm": [24.8, 15, 6],
+          "mouth_mm": [24.8, 11.2, 1.5],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [24.8, 15, 6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "3",
+          "mark": "3",
+          "tool": "screw",
+          "contact_mm": [34.2, 15, 6],
+          "mouth_mm": [34.2, 11.2, 1.5],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [34.2, 15, 6],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "7",
+          "mark": "7",
+          "tool": "screw",
+          "contact_mm": [6, 15, 66],
+          "mouth_mm": [6, 11.2, 70.5],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [6, 15, 66],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "8",
+          "mark": "8",
+          "tool": "screw",
+          "contact_mm": [15.4, 15, 66],
+          "mouth_mm": [15.4, 11.2, 70.5],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [15.4, 15, 66],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "1",
+          "mark": "1",
+          "tool": "screw",
+          "contact_mm": [24.8, 15, 66],
+          "mouth_mm": [24.8, 11.2, 70.5],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [24.8, 15, 66],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "2",
+          "mark": "2",
+          "tool": "screw",
+          "contact_mm": [34.2, 15, 66],
+          "mouth_mm": [34.2, 11.2, 70.5],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [34.2, 15, 66],
+          "tool_axis": [0, 1, 0]
+        }
+      ]
+    },
+    "xtb40": {
+      "name": "아이오 링크 40핀",
+      "appearance": "IOLINK XTB-40H · 기존 웹 모델",
+      "outline_mm": [149, 44],
+      "profile_estimated": true,
+      "case_box_mm": [2, 11, 1, 145, 9, 15],
+      "cell_mm": [6.3, 6.0],
+      "pin_source": "godot-workshop/assets/layout.json",
+      "ports": [
+        {
+          "key": "B1",
+          "mark": "B1",
+          "tool": "screw",
+          "contact_mm": [9.75, 14, 22],
+          "mouth_mm": [9.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [9.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A1",
+          "mark": "A1",
+          "tool": "screw",
+          "contact_mm": [6.25, 14, 36],
+          "mouth_mm": [6.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [6.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B2",
+          "mark": "B2",
+          "tool": "screw",
+          "contact_mm": [16.75, 14, 22],
+          "mouth_mm": [16.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [16.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A2",
+          "mark": "A2",
+          "tool": "screw",
+          "contact_mm": [13.25, 14, 36],
+          "mouth_mm": [13.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [13.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B3",
+          "mark": "B3",
+          "tool": "screw",
+          "contact_mm": [23.75, 14, 22],
+          "mouth_mm": [23.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [23.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A3",
+          "mark": "A3",
+          "tool": "screw",
+          "contact_mm": [20.25, 14, 36],
+          "mouth_mm": [20.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [20.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B4",
+          "mark": "B4",
+          "tool": "screw",
+          "contact_mm": [30.75, 14, 22],
+          "mouth_mm": [30.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [30.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A4",
+          "mark": "A4",
+          "tool": "screw",
+          "contact_mm": [27.25, 14, 36],
+          "mouth_mm": [27.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [27.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B5",
+          "mark": "B5",
+          "tool": "screw",
+          "contact_mm": [37.75, 14, 22],
+          "mouth_mm": [37.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [37.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A5",
+          "mark": "A5",
+          "tool": "screw",
+          "contact_mm": [34.25, 14, 36],
+          "mouth_mm": [34.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [34.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B6",
+          "mark": "B6",
+          "tool": "screw",
+          "contact_mm": [44.75, 14, 22],
+          "mouth_mm": [44.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [44.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A6",
+          "mark": "A6",
+          "tool": "screw",
+          "contact_mm": [41.25, 14, 36],
+          "mouth_mm": [41.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [41.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B7",
+          "mark": "B7",
+          "tool": "screw",
+          "contact_mm": [51.75, 14, 22],
+          "mouth_mm": [51.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [51.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A7",
+          "mark": "A7",
+          "tool": "screw",
+          "contact_mm": [48.25, 14, 36],
+          "mouth_mm": [48.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [48.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B8",
+          "mark": "B8",
+          "tool": "screw",
+          "contact_mm": [58.75, 14, 22],
+          "mouth_mm": [58.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [58.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A8",
+          "mark": "A8",
+          "tool": "screw",
+          "contact_mm": [55.25, 14, 36],
+          "mouth_mm": [55.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [55.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B9",
+          "mark": "B9",
+          "tool": "screw",
+          "contact_mm": [65.75, 14, 22],
+          "mouth_mm": [65.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [65.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A9",
+          "mark": "A9",
+          "tool": "screw",
+          "contact_mm": [62.25, 14, 36],
+          "mouth_mm": [62.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [62.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B10",
+          "mark": "B10",
+          "tool": "screw",
+          "contact_mm": [72.75, 14, 22],
+          "mouth_mm": [72.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [72.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A10",
+          "mark": "A10",
+          "tool": "screw",
+          "contact_mm": [69.25, 14, 36],
+          "mouth_mm": [69.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [69.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B11",
+          "mark": "B11",
+          "tool": "screw",
+          "contact_mm": [79.75, 14, 22],
+          "mouth_mm": [79.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [79.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A11",
+          "mark": "A11",
+          "tool": "screw",
+          "contact_mm": [76.25, 14, 36],
+          "mouth_mm": [76.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [76.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B12",
+          "mark": "B12",
+          "tool": "screw",
+          "contact_mm": [86.75, 14, 22],
+          "mouth_mm": [86.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [86.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A12",
+          "mark": "A12",
+          "tool": "screw",
+          "contact_mm": [83.25, 14, 36],
+          "mouth_mm": [83.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [83.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B13",
+          "mark": "B13",
+          "tool": "screw",
+          "contact_mm": [93.75, 14, 22],
+          "mouth_mm": [93.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [93.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A13",
+          "mark": "A13",
+          "tool": "screw",
+          "contact_mm": [90.25, 14, 36],
+          "mouth_mm": [90.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [90.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B14",
+          "mark": "B14",
+          "tool": "screw",
+          "contact_mm": [100.75, 14, 22],
+          "mouth_mm": [100.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [100.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A14",
+          "mark": "A14",
+          "tool": "screw",
+          "contact_mm": [97.25, 14, 36],
+          "mouth_mm": [97.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [97.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B15",
+          "mark": "B15",
+          "tool": "screw",
+          "contact_mm": [107.75, 14, 22],
+          "mouth_mm": [107.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [107.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A15",
+          "mark": "A15",
+          "tool": "screw",
+          "contact_mm": [104.25, 14, 36],
+          "mouth_mm": [104.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [104.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B16",
+          "mark": "B16",
+          "tool": "screw",
+          "contact_mm": [114.75, 14, 22],
+          "mouth_mm": [114.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [114.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A16",
+          "mark": "A16",
+          "tool": "screw",
+          "contact_mm": [111.25, 14, 36],
+          "mouth_mm": [111.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [111.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B17",
+          "mark": "B17",
+          "tool": "screw",
+          "contact_mm": [121.75, 14, 22],
+          "mouth_mm": [121.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [121.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A17",
+          "mark": "A17",
+          "tool": "screw",
+          "contact_mm": [118.25, 14, 36],
+          "mouth_mm": [118.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [118.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B18",
+          "mark": "B18",
+          "tool": "screw",
+          "contact_mm": [128.75, 14, 22],
+          "mouth_mm": [128.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [128.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A18",
+          "mark": "A18",
+          "tool": "screw",
+          "contact_mm": [125.25, 14, 36],
+          "mouth_mm": [125.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [125.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B19",
+          "mark": "B19",
+          "tool": "screw",
+          "contact_mm": [135.75, 14, 22],
+          "mouth_mm": [135.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [135.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A19",
+          "mark": "A19",
+          "tool": "screw",
+          "contact_mm": [132.25, 14, 36],
+          "mouth_mm": [132.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [132.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B20",
+          "mark": "B20",
+          "tool": "screw",
+          "contact_mm": [142.75, 14, 22],
+          "mouth_mm": [142.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [142.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A20",
+          "mark": "A20",
+          "tool": "screw",
+          "contact_mm": [139.25, 14, 36],
+          "mouth_mm": [139.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [139.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        }
+      ]
+    },
+    "tb": {
+      "name": "조립식 단자대 40P",
+      "appearance": "기존 웹 8.6mm 피치",
+      "outline_mm": [348, 42],
+      "profile_estimated": true,
+      "case_box_mm": [1, 10, 16, 346, 5, 10],
+      "cell_mm": [7.5, 12],
+      "pin_source": "godot-workshop/assets/layout.json",
+      "ports": [
+        {
+          "key": "1.t",
+          "mark": "R",
+          "tool": "screw",
+          "contact_mm": [6.3, 16, 8],
+          "mouth_mm": [6.3, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [6.3, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "1.b",
+          "mark": "R",
+          "tool": "screw",
+          "contact_mm": [6.3, 16, 34],
+          "mouth_mm": [6.3, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [6.3, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "2.t",
+          "mark": "T",
+          "tool": "screw",
+          "contact_mm": [14.9, 16, 8],
+          "mouth_mm": [14.9, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [14.9, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "2.b",
+          "mark": "T",
+          "tool": "screw",
+          "contact_mm": [14.9, 16, 34],
+          "mouth_mm": [14.9, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [14.9, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "3.t",
+          "mark": "E",
+          "tool": "screw",
+          "contact_mm": [23.5, 16, 8],
+          "mouth_mm": [23.5, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [23.5, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "3.b",
+          "mark": "E",
+          "tool": "screw",
+          "contact_mm": [23.5, 16, 34],
+          "mouth_mm": [23.5, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [23.5, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "4.t",
+          "mark": "4.t",
+          "tool": "screw",
+          "contact_mm": [32.1, 16, 8],
+          "mouth_mm": [32.1, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [32.1, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "4.b",
+          "mark": "4.b",
+          "tool": "screw",
+          "contact_mm": [32.1, 16, 34],
+          "mouth_mm": [32.1, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [32.1, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "5.t",
+          "mark": "+",
+          "tool": "screw",
+          "contact_mm": [40.7, 16, 8],
+          "mouth_mm": [40.7, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [40.7, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "5.b",
+          "mark": "+",
+          "tool": "screw",
+          "contact_mm": [40.7, 16, 34],
+          "mouth_mm": [40.7, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [40.7, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "6.t",
+          "mark": "-",
+          "tool": "screw",
+          "contact_mm": [49.3, 16, 8],
+          "mouth_mm": [49.3, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [49.3, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "6.b",
+          "mark": "-",
+          "tool": "screw",
+          "contact_mm": [49.3, 16, 34],
+          "mouth_mm": [49.3, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [49.3, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "7.t",
+          "mark": "7.t",
+          "tool": "screw",
+          "contact_mm": [57.9, 16, 8],
+          "mouth_mm": [57.9, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [57.9, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "7.b",
+          "mark": "7.b",
+          "tool": "screw",
+          "contact_mm": [57.9, 16, 34],
+          "mouth_mm": [57.9, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [57.9, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "8.t",
+          "mark": "PB1",
+          "tool": "screw",
+          "contact_mm": [66.5, 16, 8],
+          "mouth_mm": [66.5, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [66.5, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "8.b",
+          "mark": "PB1",
+          "tool": "screw",
+          "contact_mm": [66.5, 16, 34],
+          "mouth_mm": [66.5, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [66.5, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "9.t",
+          "mark": "A",
+          "tool": "screw",
+          "contact_mm": [75.1, 16, 8],
+          "mouth_mm": [75.1, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [75.1, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "9.b",
+          "mark": "A",
+          "tool": "screw",
+          "contact_mm": [75.1, 16, 34],
+          "mouth_mm": [75.1, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [75.1, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "10.t",
+          "mark": "10.t",
+          "tool": "screw",
+          "contact_mm": [83.7, 16, 8],
+          "mouth_mm": [83.7, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [83.7, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "10.b",
+          "mark": "10.b",
+          "tool": "screw",
+          "contact_mm": [83.7, 16, 34],
+          "mouth_mm": [83.7, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [83.7, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "11.t",
+          "mark": "PB0",
+          "tool": "screw",
+          "contact_mm": [92.3, 16, 8],
+          "mouth_mm": [92.3, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [92.3, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "11.b",
+          "mark": "PB0",
+          "tool": "screw",
+          "contact_mm": [92.3, 16, 34],
+          "mouth_mm": [92.3, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [92.3, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "12.t",
+          "mark": "12.t",
+          "tool": "screw",
+          "contact_mm": [100.9, 16, 8],
+          "mouth_mm": [100.9, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [100.9, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "12.b",
+          "mark": "12.b",
+          "tool": "screw",
+          "contact_mm": [100.9, 16, 34],
+          "mouth_mm": [100.9, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [100.9, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "13.t",
+          "mark": "BZ",
+          "tool": "screw",
+          "contact_mm": [109.5, 16, 8],
+          "mouth_mm": [109.5, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [109.5, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "13.b",
+          "mark": "BZ",
+          "tool": "screw",
+          "contact_mm": [109.5, 16, 34],
+          "mouth_mm": [109.5, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [109.5, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "14.t",
+          "mark": "GL",
+          "tool": "screw",
+          "contact_mm": [118.1, 16, 8],
+          "mouth_mm": [118.1, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [118.1, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "14.b",
+          "mark": "GL",
+          "tool": "screw",
+          "contact_mm": [118.1, 16, 34],
+          "mouth_mm": [118.1, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [118.1, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "15.t",
+          "mark": "YL",
+          "tool": "screw",
+          "contact_mm": [126.7, 16, 8],
+          "mouth_mm": [126.7, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [126.7, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "15.b",
+          "mark": "YL",
+          "tool": "screw",
+          "contact_mm": [126.7, 16, 34],
+          "mouth_mm": [126.7, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [126.7, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "16.t",
+          "mark": "WL2",
+          "tool": "screw",
+          "contact_mm": [135.3, 16, 8],
+          "mouth_mm": [135.3, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [135.3, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "16.b",
+          "mark": "WL2",
+          "tool": "screw",
+          "contact_mm": [135.3, 16, 34],
+          "mouth_mm": [135.3, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [135.3, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "17.t",
+          "mark": "17.t",
+          "tool": "screw",
+          "contact_mm": [143.9, 16, 8],
+          "mouth_mm": [143.9, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [143.9, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "17.b",
+          "mark": "17.b",
+          "tool": "screw",
+          "contact_mm": [143.9, 16, 34],
+          "mouth_mm": [143.9, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [143.9, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "18.t",
+          "mark": "18.t",
+          "tool": "screw",
+          "contact_mm": [152.5, 16, 8],
+          "mouth_mm": [152.5, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [152.5, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "18.b",
+          "mark": "18.b",
+          "tool": "screw",
+          "contact_mm": [152.5, 16, 34],
+          "mouth_mm": [152.5, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [152.5, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "19.t",
+          "mark": "S+",
+          "tool": "screw",
+          "contact_mm": [161.1, 16, 8],
+          "mouth_mm": [161.1, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [161.1, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "19.b",
+          "mark": "S+",
+          "tool": "screw",
+          "contact_mm": [161.1, 16, 34],
+          "mouth_mm": [161.1, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [161.1, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "20.t",
+          "mark": "S1",
+          "tool": "screw",
+          "contact_mm": [169.7, 16, 8],
+          "mouth_mm": [169.7, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [169.7, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "20.b",
+          "mark": "S1",
+          "tool": "screw",
+          "contact_mm": [169.7, 16, 34],
+          "mouth_mm": [169.7, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [169.7, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "21.t",
+          "mark": "S2",
+          "tool": "screw",
+          "contact_mm": [178.3, 16, 8],
+          "mouth_mm": [178.3, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [178.3, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "21.b",
+          "mark": "S2",
+          "tool": "screw",
+          "contact_mm": [178.3, 16, 34],
+          "mouth_mm": [178.3, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [178.3, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "22.t",
+          "mark": "S-",
+          "tool": "screw",
+          "contact_mm": [186.9, 16, 8],
+          "mouth_mm": [186.9, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [186.9, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "22.b",
+          "mark": "S-",
+          "tool": "screw",
+          "contact_mm": [186.9, 16, 34],
+          "mouth_mm": [186.9, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [186.9, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "23.t",
+          "mark": "23.t",
+          "tool": "screw",
+          "contact_mm": [195.5, 16, 8],
+          "mouth_mm": [195.5, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [195.5, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "23.b",
+          "mark": "23.b",
+          "tool": "screw",
+          "contact_mm": [195.5, 16, 34],
+          "mouth_mm": [195.5, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [195.5, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "24.t",
+          "mark": "FR",
+          "tool": "screw",
+          "contact_mm": [204.1, 16, 8],
+          "mouth_mm": [204.1, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [204.1, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "24.b",
+          "mark": "FR",
+          "tool": "screw",
+          "contact_mm": [204.1, 16, 34],
+          "mouth_mm": [204.1, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [204.1, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "25.t",
+          "mark": "BR",
+          "tool": "screw",
+          "contact_mm": [212.7, 16, 8],
+          "mouth_mm": [212.7, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [212.7, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "25.b",
+          "mark": "BR",
+          "tool": "screw",
+          "contact_mm": [212.7, 16, 34],
+          "mouth_mm": [212.7, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [212.7, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "26.t",
+          "mark": "26.t",
+          "tool": "screw",
+          "contact_mm": [221.3, 16, 8],
+          "mouth_mm": [221.3, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [221.3, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "26.b",
+          "mark": "26.b",
+          "tool": "screw",
+          "contact_mm": [221.3, 16, 34],
+          "mouth_mm": [221.3, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [221.3, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "27.t",
+          "mark": "27.t",
+          "tool": "screw",
+          "contact_mm": [229.9, 16, 8],
+          "mouth_mm": [229.9, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [229.9, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "27.b",
+          "mark": "27.b",
+          "tool": "screw",
+          "contact_mm": [229.9, 16, 34],
+          "mouth_mm": [229.9, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [229.9, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "28.t",
+          "mark": "28.t",
+          "tool": "screw",
+          "contact_mm": [238.5, 16, 8],
+          "mouth_mm": [238.5, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [238.5, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "28.b",
+          "mark": "28.b",
+          "tool": "screw",
+          "contact_mm": [238.5, 16, 34],
+          "mouth_mm": [238.5, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [238.5, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "29.t",
+          "mark": "Dog",
+          "tool": "screw",
+          "contact_mm": [247.1, 16, 8],
+          "mouth_mm": [247.1, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [247.1, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "29.b",
+          "mark": "Dog",
+          "tool": "screw",
+          "contact_mm": [247.1, 16, 34],
+          "mouth_mm": [247.1, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [247.1, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "30.t",
+          "mark": "OV+",
+          "tool": "screw",
+          "contact_mm": [255.7, 16, 8],
+          "mouth_mm": [255.7, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [255.7, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "30.b",
+          "mark": "OV+",
+          "tool": "screw",
+          "contact_mm": [255.7, 16, 34],
+          "mouth_mm": [255.7, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [255.7, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "31.t",
+          "mark": "OV-",
+          "tool": "screw",
+          "contact_mm": [264.3, 16, 8],
+          "mouth_mm": [264.3, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [264.3, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "31.b",
+          "mark": "OV-",
+          "tool": "screw",
+          "contact_mm": [264.3, 16, 34],
+          "mouth_mm": [264.3, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [264.3, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "32.t",
+          "mark": "32.t",
+          "tool": "screw",
+          "contact_mm": [272.9, 16, 8],
+          "mouth_mm": [272.9, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [272.9, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "32.b",
+          "mark": "32.b",
+          "tool": "screw",
+          "contact_mm": [272.9, 16, 34],
+          "mouth_mm": [272.9, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [272.9, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "33.t",
+          "mark": "+",
+          "tool": "screw",
+          "contact_mm": [281.5, 16, 8],
+          "mouth_mm": [281.5, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [281.5, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "33.b",
+          "mark": "+",
+          "tool": "screw",
+          "contact_mm": [281.5, 16, 34],
+          "mouth_mm": [281.5, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [281.5, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "34.t",
+          "mark": "-",
+          "tool": "screw",
+          "contact_mm": [290.1, 16, 8],
+          "mouth_mm": [290.1, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [290.1, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "34.b",
+          "mark": "-",
+          "tool": "screw",
+          "contact_mm": [290.1, 16, 34],
+          "mouth_mm": [290.1, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [290.1, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "35.t",
+          "mark": "35.t",
+          "tool": "screw",
+          "contact_mm": [298.7, 16, 8],
+          "mouth_mm": [298.7, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [298.7, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "35.b",
+          "mark": "35.b",
+          "tool": "screw",
+          "contact_mm": [298.7, 16, 34],
+          "mouth_mm": [298.7, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [298.7, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "36.t",
+          "mark": "+",
+          "tool": "screw",
+          "contact_mm": [307.3, 16, 8],
+          "mouth_mm": [307.3, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [307.3, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "36.b",
+          "mark": "+",
+          "tool": "screw",
+          "contact_mm": [307.3, 16, 34],
+          "mouth_mm": [307.3, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [307.3, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "37.t",
+          "mark": "S",
+          "tool": "screw",
+          "contact_mm": [315.9, 16, 8],
+          "mouth_mm": [315.9, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [315.9, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "37.b",
+          "mark": "S",
+          "tool": "screw",
+          "contact_mm": [315.9, 16, 34],
+          "mouth_mm": [315.9, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [315.9, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "38.t",
+          "mark": "CW",
+          "tool": "screw",
+          "contact_mm": [324.5, 16, 8],
+          "mouth_mm": [324.5, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [324.5, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "38.b",
+          "mark": "CW",
+          "tool": "screw",
+          "contact_mm": [324.5, 16, 34],
+          "mouth_mm": [324.5, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [324.5, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "39.t",
+          "mark": "CCW",
+          "tool": "screw",
+          "contact_mm": [333.1, 16, 8],
+          "mouth_mm": [333.1, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [333.1, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "39.b",
+          "mark": "CCW",
+          "tool": "screw",
+          "contact_mm": [333.1, 16, 34],
+          "mouth_mm": [333.1, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [333.1, 16, 34],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "40.t",
+          "mark": "-",
+          "tool": "screw",
+          "contact_mm": [341.7, 16, 8],
+          "mouth_mm": [341.7, 12.2, 2.0],
+          "insertion_axis": [0, 0, 1],
+          "tool_point_mm": [341.7, 16, 8],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "40.b",
+          "mark": "-",
+          "tool": "screw",
+          "contact_mm": [341.7, 16, 34],
+          "mouth_mm": [341.7, 12.2, 40.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [341.7, 16, 34],
+          "tool_axis": [0, 1, 0]
+        }
+      ]
+    },
+    "xtb50": {
+      "name": "아이오 링크 50핀",
+      "appearance": "IOLINK XTB-50H · 기존 웹 모델",
+      "outline_mm": [184, 44],
+      "profile_estimated": true,
+      "case_box_mm": [2, 11, 1, 180, 9, 15],
+      "cell_mm": [6.3, 6.0],
+      "pin_source": "godot-workshop/assets/layout.json",
+      "ports": [
+        {
+          "key": "B1",
+          "mark": "B1",
+          "tool": "screw",
+          "contact_mm": [9.75, 14, 22],
+          "mouth_mm": [9.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [9.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A1",
+          "mark": "A1",
+          "tool": "screw",
+          "contact_mm": [6.25, 14, 36],
+          "mouth_mm": [6.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [6.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B2",
+          "mark": "B2",
+          "tool": "screw",
+          "contact_mm": [16.75, 14, 22],
+          "mouth_mm": [16.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [16.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A2",
+          "mark": "A2",
+          "tool": "screw",
+          "contact_mm": [13.25, 14, 36],
+          "mouth_mm": [13.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [13.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B3",
+          "mark": "B3",
+          "tool": "screw",
+          "contact_mm": [23.75, 14, 22],
+          "mouth_mm": [23.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [23.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A3",
+          "mark": "A3",
+          "tool": "screw",
+          "contact_mm": [20.25, 14, 36],
+          "mouth_mm": [20.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [20.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B4",
+          "mark": "B4",
+          "tool": "screw",
+          "contact_mm": [30.75, 14, 22],
+          "mouth_mm": [30.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [30.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A4",
+          "mark": "A4",
+          "tool": "screw",
+          "contact_mm": [27.25, 14, 36],
+          "mouth_mm": [27.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [27.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B5",
+          "mark": "B5",
+          "tool": "screw",
+          "contact_mm": [37.75, 14, 22],
+          "mouth_mm": [37.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [37.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A5",
+          "mark": "A5",
+          "tool": "screw",
+          "contact_mm": [34.25, 14, 36],
+          "mouth_mm": [34.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [34.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B6",
+          "mark": "B6",
+          "tool": "screw",
+          "contact_mm": [44.75, 14, 22],
+          "mouth_mm": [44.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [44.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A6",
+          "mark": "A6",
+          "tool": "screw",
+          "contact_mm": [41.25, 14, 36],
+          "mouth_mm": [41.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [41.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B7",
+          "mark": "B7",
+          "tool": "screw",
+          "contact_mm": [51.75, 14, 22],
+          "mouth_mm": [51.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [51.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A7",
+          "mark": "A7",
+          "tool": "screw",
+          "contact_mm": [48.25, 14, 36],
+          "mouth_mm": [48.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [48.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B8",
+          "mark": "B8",
+          "tool": "screw",
+          "contact_mm": [58.75, 14, 22],
+          "mouth_mm": [58.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [58.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A8",
+          "mark": "A8",
+          "tool": "screw",
+          "contact_mm": [55.25, 14, 36],
+          "mouth_mm": [55.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [55.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B9",
+          "mark": "B9",
+          "tool": "screw",
+          "contact_mm": [65.75, 14, 22],
+          "mouth_mm": [65.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [65.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A9",
+          "mark": "A9",
+          "tool": "screw",
+          "contact_mm": [62.25, 14, 36],
+          "mouth_mm": [62.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [62.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B10",
+          "mark": "B10",
+          "tool": "screw",
+          "contact_mm": [72.75, 14, 22],
+          "mouth_mm": [72.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [72.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A10",
+          "mark": "A10",
+          "tool": "screw",
+          "contact_mm": [69.25, 14, 36],
+          "mouth_mm": [69.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [69.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B11",
+          "mark": "B11",
+          "tool": "screw",
+          "contact_mm": [79.75, 14, 22],
+          "mouth_mm": [79.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [79.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A11",
+          "mark": "A11",
+          "tool": "screw",
+          "contact_mm": [76.25, 14, 36],
+          "mouth_mm": [76.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [76.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B12",
+          "mark": "B12",
+          "tool": "screw",
+          "contact_mm": [86.75, 14, 22],
+          "mouth_mm": [86.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [86.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A12",
+          "mark": "A12",
+          "tool": "screw",
+          "contact_mm": [83.25, 14, 36],
+          "mouth_mm": [83.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [83.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B13",
+          "mark": "B13",
+          "tool": "screw",
+          "contact_mm": [93.75, 14, 22],
+          "mouth_mm": [93.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [93.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A13",
+          "mark": "A13",
+          "tool": "screw",
+          "contact_mm": [90.25, 14, 36],
+          "mouth_mm": [90.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [90.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B14",
+          "mark": "B14",
+          "tool": "screw",
+          "contact_mm": [100.75, 14, 22],
+          "mouth_mm": [100.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [100.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A14",
+          "mark": "A14",
+          "tool": "screw",
+          "contact_mm": [97.25, 14, 36],
+          "mouth_mm": [97.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [97.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B15",
+          "mark": "B15",
+          "tool": "screw",
+          "contact_mm": [107.75, 14, 22],
+          "mouth_mm": [107.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [107.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A15",
+          "mark": "A15",
+          "tool": "screw",
+          "contact_mm": [104.25, 14, 36],
+          "mouth_mm": [104.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [104.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B16",
+          "mark": "B16",
+          "tool": "screw",
+          "contact_mm": [114.75, 14, 22],
+          "mouth_mm": [114.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [114.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A16",
+          "mark": "A16",
+          "tool": "screw",
+          "contact_mm": [111.25, 14, 36],
+          "mouth_mm": [111.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [111.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B17",
+          "mark": "B17",
+          "tool": "screw",
+          "contact_mm": [121.75, 14, 22],
+          "mouth_mm": [121.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [121.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A17",
+          "mark": "A17",
+          "tool": "screw",
+          "contact_mm": [118.25, 14, 36],
+          "mouth_mm": [118.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [118.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B18",
+          "mark": "B18",
+          "tool": "screw",
+          "contact_mm": [128.75, 14, 22],
+          "mouth_mm": [128.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [128.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A18",
+          "mark": "A18",
+          "tool": "screw",
+          "contact_mm": [125.25, 14, 36],
+          "mouth_mm": [125.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [125.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B19",
+          "mark": "B19",
+          "tool": "screw",
+          "contact_mm": [135.75, 14, 22],
+          "mouth_mm": [135.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [135.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A19",
+          "mark": "A19",
+          "tool": "screw",
+          "contact_mm": [132.25, 14, 36],
+          "mouth_mm": [132.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [132.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B20",
+          "mark": "B20",
+          "tool": "screw",
+          "contact_mm": [142.75, 14, 22],
+          "mouth_mm": [142.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [142.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A20",
+          "mark": "A20",
+          "tool": "screw",
+          "contact_mm": [139.25, 14, 36],
+          "mouth_mm": [139.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [139.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B21",
+          "mark": "B21",
+          "tool": "screw",
+          "contact_mm": [149.75, 14, 22],
+          "mouth_mm": [149.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [149.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A21",
+          "mark": "A21",
+          "tool": "screw",
+          "contact_mm": [146.25, 14, 36],
+          "mouth_mm": [146.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [146.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B22",
+          "mark": "B22",
+          "tool": "screw",
+          "contact_mm": [156.75, 14, 22],
+          "mouth_mm": [156.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [156.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A22",
+          "mark": "A22",
+          "tool": "screw",
+          "contact_mm": [153.25, 14, 36],
+          "mouth_mm": [153.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [153.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B23",
+          "mark": "B23",
+          "tool": "screw",
+          "contact_mm": [163.75, 14, 22],
+          "mouth_mm": [163.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [163.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A23",
+          "mark": "A23",
+          "tool": "screw",
+          "contact_mm": [160.25, 14, 36],
+          "mouth_mm": [160.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [160.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B24",
+          "mark": "B24",
+          "tool": "screw",
+          "contact_mm": [170.75, 14, 22],
+          "mouth_mm": [170.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [170.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A24",
+          "mark": "A24",
+          "tool": "screw",
+          "contact_mm": [167.25, 14, 36],
+          "mouth_mm": [167.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [167.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B25",
+          "mark": "B25",
+          "tool": "screw",
+          "contact_mm": [177.75, 14, 22],
+          "mouth_mm": [177.75, 10.2, 25.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [177.75, 14, 22],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "A25",
+          "mark": "A25",
+          "tool": "screw",
+          "contact_mm": [174.25, 14, 36],
+          "mouth_mm": [174.25, 10.2, 39.0],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [174.25, 14, 36],
+          "tool_axis": [0, 1, 0]
+        }
+      ]
+    },
+    "servo": {
+      "name": "서보 드라이버",
+      "appearance": "LS L7S 계열 · 사진 반영 기록",
+      "outline_mm": [50, 160],
+      "profile_estimated": true,
+      "case_box_mm": [27, 48, 4, 23, 13, 144],
+      "cell_mm": [6, 5.4],
+      "pin_source": "index.html · devTerms(servo)",
+      "ports": [
+        {
+          "key": "L1",
+          "mark": "L1",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 45.0],
+          "mouth_mm": [17.0, 55, 45.0],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 45.0],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "L2",
+          "mark": "L2",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 51.5],
+          "mouth_mm": [17.0, 55, 51.5],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 51.5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "L3",
+          "mark": "L3",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 58.0],
+          "mouth_mm": [17.0, 55, 58.0],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 58.0],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "N",
+          "mark": "N",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 64.5],
+          "mouth_mm": [17.0, 55, 64.5],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 64.5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "PO",
+          "mark": "PO",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 71.0],
+          "mouth_mm": [17.0, 55, 71.0],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 71.0],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "PI",
+          "mark": "PI",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 77.5],
+          "mouth_mm": [17.0, 55, 77.5],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 77.5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B+",
+          "mark": "B+",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 84.0],
+          "mouth_mm": [17.0, 55, 84.0],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 84.0],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "B",
+          "mark": "B",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 90.5],
+          "mouth_mm": [17.0, 55, 90.5],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 90.5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "BI",
+          "mark": "BI",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 97.0],
+          "mouth_mm": [17.0, 55, 97.0],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 97.0],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "C1",
+          "mark": "C1",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 103.5],
+          "mouth_mm": [17.0, 55, 103.5],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 103.5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "C2",
+          "mark": "C2",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 110.0],
+          "mouth_mm": [17.0, 55, 110.0],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 110.0],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "U",
+          "mark": "U",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 134.0],
+          "mouth_mm": [17.0, 55, 134.0],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 134.0],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "V",
+          "mark": "V",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 140.5],
+          "mouth_mm": [17.0, 55, 140.5],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 140.5],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "W",
+          "mark": "W",
+          "tool": "lever",
+          "contact_mm": [17.0, 55, 147.0],
+          "mouth_mm": [17.0, 55, 147.0],
+          "insertion_axis": [0, -1, 0],
+          "tool_point_mm": [12.0, 56.38, 147.0],
+          "tool_axis": [0, 1, 0]
+        },
+        {
+          "key": "PE",
+          "mark": "PE",
+          "tool": "screw",
+          "contact_mm": [42.0, 55, 154.5],
+          "mouth_mm": [42.0, 51.2, 157.2],
+          "insertion_axis": [0, 0, -1],
+          "tool_point_mm": [42.0, 55, 154.5],
+          "tool_axis": [0, 1, 0]
+        }
+      ]
+    }
+  }
+}

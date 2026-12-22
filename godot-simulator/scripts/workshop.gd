@@ -16,6 +16,8 @@ var carry := TaskWorkshopCarry.new()
 var bench: Node3D
 var key_light: DirectionalLight3D
 var drawing := TaskWiringDrawing.new()
+var catalog := TaskDeviceInspection.new()
+var catalog_return := "room"
 var mode := "room"
 var return_mode := "room"
 var zone := "all"
@@ -29,6 +31,7 @@ var walk_help: Label
 var reticle: Label
 var walk_button: Button
 var cover_button: Button
+var catalog_button: Button
 var heading: PanelContainer
 var controls: PanelContainer
 var zone_buttons: Dictionary = {}
@@ -40,6 +43,8 @@ func _ready() -> void:
 	bench.position = TaskWorkshopRoom.BENCH_ORIGIN
 	bench.embedded_in_workshop = true
 	add_child(bench)
+	catalog.position = Vector3(-1.71, 0.735, -1.45)
+	add_child(catalog)
 	carry.room = room
 	add_child(carry)
 	walk.position = WALK_START
@@ -113,13 +118,15 @@ func _set_mode(next: String) -> void:
 	mode = next
 	walk.set_active(mode == "walk")
 	bench.set_station_enabled(mode == "bench")
+	bench.visible = mode != "catalog"
+	catalog.set_active(mode == "catalog")
 	if mode == "room":
 		orbit.make_current()
 	if mode == "walk":
 		walk.camera.make_current()
-	key_light.directional_shadow_max_distance = 1.35 if mode == "bench" else 12.0
-	key_light.shadow_bias = 0.15 if mode == "bench" else 0.42
-	key_light.shadow_normal_bias = 0.70 if mode == "bench" else 1.30
+	key_light.directional_shadow_max_distance = 2.4 if mode == "catalog" else (1.35 if mode == "bench" else 12.0)
+	key_light.shadow_bias = 0.15 if mode in ["bench", "catalog"] else 0.42
+	key_light.shadow_normal_bias = 0.70 if mode in ["bench", "catalog"] else 1.30
 	hide_cover = false
 	carry.ghost.hide()
 	hover_message = ""
@@ -130,6 +137,17 @@ func _set_mode(next: String) -> void:
 func _toggle_walk() -> void:
 	_set_mode(return_mode if mode == "walk" else "walk")
 
+func _toggle_catalog() -> void:
+	if mode == "catalog":
+		_set_mode(catalog_return)
+		return
+	if mode != "walk":
+		catalog_return = mode
+	elif return_mode != "catalog":
+		catalog_return = return_mode
+	drawing.hide()
+	_set_mode("catalog")
+
 func _toggle_drawing() -> void:
 	if mode == "walk":
 		_set_mode(return_mode)
@@ -137,7 +155,7 @@ func _toggle_drawing() -> void:
 	drawing.conducts = bench.state.conducts("TB.1.b", "R1.13")
 
 func _toggle_cover() -> void:
-	if mode == "bench":
+	if mode in ["bench", "catalog"]:
 		_open_zone("side")
 	elif mode == "walk":
 		_open_zone("side")
@@ -154,7 +172,7 @@ func _update_visible_geometry() -> void:
 		room.wall_east.visible = eye.x < 2.66
 
 func _operate_carry() -> void:
-	if mode == "bench":
+	if mode in ["bench", "catalog"]:
 		return
 	var hit := _pointed_surface()
 	if carry.held != null:
@@ -195,6 +213,8 @@ func _cancel() -> void:
 		_update_ui()
 	elif mode == "walk":
 		_set_mode(return_mode)
+	elif mode == "catalog":
+		_toggle_catalog()
 	elif mode == "room" and hide_cover:
 		_toggle_cover()
 
@@ -208,6 +228,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_8: _open_zone("top")
 			KEY_9: _open_zone("side")
 			KEY_V: _toggle_drawing()
+			KEY_B: _toggle_catalog()
 			KEY_G: _toggle_cover()
 			KEY_R: _operate_carry()
 			KEY_ESCAPE: _cancel()
@@ -219,7 +240,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if mode == "walk":
 					_enter_bench()
 			KEY_Z:
-				if mode != "bench":
+				if mode not in ["bench", "catalog"]:
 					if carry.cancel() or carry.undo_drop():
 						status = "재료 이동을 되돌렸습니다."
 						_update_ui()
@@ -250,7 +271,7 @@ func _physics_process(delta: float) -> void:
 	update_delay = 0.0
 	if drawing.visible:
 		drawing.conducts = bench.state.conducts("TB.1.b", "R1.13")
-	if mode == "bench":
+	if mode in ["bench", "catalog"]:
 		return
 	var hit := _pointed_surface()
 	hover_message = ""
@@ -281,9 +302,10 @@ func _build_interface() -> void:
 	_text(title, "산업용로봇  /  1과제", 13, ACCENT)
 	view_label = _text(title, "", 25, Color("#edf3f8"))
 
-	var toolbar := _panel(ui, Control.PRESET_TOP_RIGHT, Vector2(-359, 20), Vector2(335, 44))
+	var toolbar := _panel(ui, Control.PRESET_TOP_RIGHT, Vector2(-455, 20), Vector2(431, 44))
 	var tools := HBoxContainer.new()
 	toolbar.add_child(tools)
+	catalog_button = _button(tools, "기구 B", _toggle_catalog)
 	_button(tools, "도면 V", _toggle_drawing)
 	cover_button = _button(tools, "가림판 G", _toggle_cover)
 	walk_button = _button(tools, "1인칭 Tab", _toggle_walk)
@@ -319,8 +341,9 @@ func _build_interface() -> void:
 
 func _update_ui() -> void:
 	view_label.text = "1인칭 이동" if mode == "walk" else ZONE_NAMES[zone]
-	heading.visible = mode != "bench"
-	controls.visible = mode != "bench"
+	heading.visible = mode not in ["bench", "catalog"]
+	controls.visible = mode not in ["bench", "catalog"]
+	catalog_button.text = "기구 닫기 B" if mode == "catalog" else "기구 B"
 	reticle.visible = mode == "walk"
 	walk_button.text = "정밀 보기 Tab" if mode == "walk" else "1인칭 Tab"
 	cover_button.text = "가림판 복구 G" if hide_cover else "가림판 G"

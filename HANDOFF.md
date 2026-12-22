@@ -1,6 +1,6 @@
 # 작업 인수인계
 
-2026-12-22 한국 시간 · **2단계 작업실 구현 · Godot v0.2.0**
+2026-12-22 한국 시간 · **3단계 제어판 기구 확인 · Godot v0.3.0**
 
 [개발 계획](DEVELOPMENT_PLAN.md) · [검토 근거와 실제 기존 화면](docs/godot-review.md) · [작업 지침](AGENTS.md)
 
@@ -17,6 +17,7 @@
 ## 2. 확인한 기준과 이전 이력
 
 - 경로는 `/workspace/HTML`, 저장소는 [leemangi0923/HTML](https://github.com/leemangi0923/HTML), 기존 웹은 [GitHub Pages](https://leemangi0923.github.io/HTML/)다.
+- 3단계 착수 기준 커밋은 `6cca0b7fec976d5f44304b085c70c9c8beb3dc8e`다. 시작 시 로컬과 원격 `main`이 일치했다.
 - 2단계 착수 기준 커밋은 `31318f5000e38949ab3b3176e5e543b5a4171098`다. 시작 시 로컬과 원격 `main`이 일치했다.
 - 1단계 착수 기준 커밋은 `005cc077b7a87c06406dd7678989cbbfb3879659`다. 시작 시 로컬과 원격 `main`이 일치했다.
 - 재검토 시작 당시 로컬 `work`와 원격 `main`은 모두 `892633e8ac9e1b88e1993e9273eca5acc0866685`였다. 미커밋 변경이 없었고 이 기준 커밋의 GitHub Actions `Simulator regression tests` 성공을 확인했다. 이는 웹 검사이며 신규 Godot의 CI 결과가 아니다.
@@ -75,5 +76,13 @@
 - Godot 4.6.3 Linux에서 프로젝트 가져오기와 기본 장면 시작을 확인했다. `tests/phase_two.gd`의 구역·카메라·도면·걷기와 충돌·앉기·배선 책상 접근·재료 표면과 취소 검사, `tests/phase_one.gd`의 한 가닥 배선·저장 회귀 검사를 실행했다. 재현 명령은 [프로젝트 README](godot-simulator/README.md)에 있다.
 - Compatibility의 1280×720 실제 화면을 Xvfb와 Mesa llvmpipe에서 검토했다. [전체](docs/images/godot-stage2-overview.png) · [1인칭](docs/images/godot-stage2-walk.png) · [도면](docs/images/godot-stage2-drawing.png) · [나무판 배치](docs/images/godot-stage2-floor.png)
 - 학교 실측을 바탕으로 책상·프로파일·기구 외형을 대조하고, 모델과 실제 설치 치수를 문서화한다. 3단계 기구 검증과 별개로 1단계에서 남은 전선 부하 및 UHD 770 확인을 계속 추적한다.
+
+## 8. 3단계 제어판 기구 확인
+
+- `B`로 기존 작업실에서 기구 검증 보기로 들어간다. 760×600mm 제어판 위 기구 19개·11종 GLB를 구성한다. 단자 360개는 구 Godot 345개와 현행 웹 서보 15개의 합계다. [입력과 데이터](godot-simulator/README.md)
+- [카탈로그 생성](godot-simulator/tools/prepare_device_catalog.py)은 구 레이아웃과 웹의 서보 단자 정의를 읽는다. [Blender 제작기](godot-simulator/tools/model_catalog.py)와 [기구 보기](godot-simulator/scripts/device_inspection.gd)가 같은 [mm 데이터](godot-simulator/data/device_catalog.json)로 형상과 단자 메타데이터를 만든다. 실측 미확인 깊이·높이와 외형 출처를 보존한다.
+- `prepare_device_catalog.py`를 다시 실행해 출력이 일치하는 것을 확인했다. 원본 345개 단자의 ID·좌표·표기를 대조했다. `godot --headless --path godot-simulator --fixed-fps 60 --script tests/phase_three.gd -- --fresh`에서 상단 광선으로 360개 단자를 확인하고, 회전 전후 11개 대표 단자를 클릭했다. 기울인 장착면의 공구 축 및 전선 입구와, 레버형 서보 단자에서 입구와 누르는 위치가 구별되는지도 확인했다. `phase_two.gd`·`phase_one.gd` 회귀 검사도 통과했다.
+- Godot 4.6.3 Linux Compatibility의 Mesa llvmpipe에서 1280×720 [제어판](docs/images/godot-stage3-panel.png)·[PLC](docs/images/godot-stage3-plc.png)·[서보](docs/images/godot-stage3-servo.png)·[릴레이](docs/images/godot-stage3-relay.png)를 촬영했다. 새 GLB 12개는 약 8.6MiB다. 덕트 분할 수를 줄여 판과 레일·덕트의 원본 삼각형이 111,084개에서 36,780개가 됐다. 학교 PC 프레임 시간은 미측정이다.
+- 남은 확인은 실물 명판·단자표와 대조, 기구 높이·입구 실측, HMI·로봇 제어기 상세화, 4단계 조립 규칙 육안 확인이다. 설치·분해·다중 배선의 장기 상태는 기존 단계 계획을 따른다.
 
 매 개발 작업마다 **DEVELOPMENT_PLAN.md와 HANDOFF.md를 함께 갱신**한다. 기존 HTML과 `godot-workshop/`, 사용자 자산은 보존한다. Windows 설치 빌드·태그·Releases·앱 자동 업데이트는 사용자가 명시적으로 요청할 때만 실행한다.
