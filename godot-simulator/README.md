@@ -1,6 +1,6 @@
 # 1과제 3D 실습실
 
-Godot 4.6.3 일반판에서 [project.godot](project.godot)을 가져오고 **F5**로 실행하세요. 배선 책상, 가공·준비 바닥, 로봇 상판, 장착 옆면을 한 작업실에서 이동할 수 있습니다.
+Godot 4.8 정식 일반판에서 [project.godot](project.godot)을 가져오고 **F5**로 실행하세요. 배선 책상, 가공·준비 바닥, 로봇 상판, 장착 옆면을 한 작업실에서 이동할 수 있습니다.
 
 ![Godot 2단계 작업실 전체 화면](../docs/images/godot-stage2-overview.png)
 
@@ -43,6 +43,8 @@ Godot 4.6.3 일반판에서 [project.godot](project.godot)을 가져오고 **F5*
 [1단계 릴레이 확대](../docs/images/godot-stage1-relay.png) · [개발 계획](../DEVELOPMENT_PLAN.md)
 
 ## 개발과 확인
+
+검사 명령을 실행하기 전에 `godot --version`으로 4.8 정식판이 선택됐는지 확인하세요. 4.6.3에서 만든 배선 저장 파일은 4.8에서 이어서 열 수 있습니다. [Godot 4.8 정식판](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable)
 
 ```sh
 # 저장소 루트에서 실행

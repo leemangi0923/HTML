@@ -1,6 +1,6 @@
 # 작업 인수인계
 
-2026-12-22 한국 시간 · **3단계 제어판 기구 확인 · Godot v0.3.0**
+2026-12-22 한국 시간 · **3단계 제어판 기구 확인 · 시뮬레이터 v0.3.0 · Godot 4.8**
 
 [개발 계획](DEVELOPMENT_PLAN.md) · [검토 근거와 실제 기존 화면](docs/godot-review.md) · [작업 지침](AGENTS.md)
 
@@ -8,7 +8,7 @@
 
 전국기능경기대회 산업용로봇 1과제 전장설계·로봇 연동장치 조립을 연습하는 독립형 Godot 3D 게임이 목표다. 정밀 작업 모드가 우선이다. 배선 책상에서 1단계 단자대와 릴레이 장면을 사용하며, 실습실을 돌면서 준비·배치·운반을 연습한다. 실제 장비와 연결하지 않는다.
 
-신규 [godot-simulator](godot-simulator/README.md)의 `project.godot`을 Godot 4.6.3 일반판에서 열고 F5로 실행한다. 기본 진입점은 `workshop.tscn`이며 1A와 1C의 한 가닥 배선은 배선 책상에 있다. 1B 모델은 기존 단자 위치를 참고한 잠정 외형으로 렌더링했다. 1D의 데이터·저장 검사를 먼저 실행했고 다중 물리는 남아 있다. [계획 10절](DEVELOPMENT_PLAN.md#10-1단계-그래픽-품질-검증-장면)
+신규 [godot-simulator](godot-simulator/README.md)의 `project.godot`을 Godot 4.8 정식 일반판에서 열고 F5로 실행한다. 기본 진입점은 `workshop.tscn`이며 1A와 1C의 한 가닥 배선은 배선 책상에 있다. 1B 모델은 기존 단자 위치를 참고한 잠정 외형으로 렌더링했다. 1D의 데이터·저장 검사를 먼저 실행했고 다중 물리는 남아 있다. [계획 10절](DEVELOPMENT_PLAN.md#10-1단계-그래픽-품질-검증-장면)
 
 - [모델 제작기](godot-simulator/tools/model_workbench.py)가 작업대, 철판·레일·덕트, TB와 릴레이 GLB를 생성한다. [bench.json](godot-simulator/data/bench.json)이 기존 TB 6열과 R1/R2의 평면 나사 좌표, 새로 잡은 깊이와 입구 위치를 제공한다.
 - [작업대 스크립트](godot-simulator/scripts/workbench.gd)가 카메라·숫자·조임 표시와 실제 입력을 연결한다. [전선 상태](godot-simulator/scripts/wire_state.gd)와 [저장](godot-simulator/scripts/workspace_save.gd)은 화면 동작에서 분리했다. 이전 정상 저장은 `.bak`에 남긴다.
@@ -84,5 +84,13 @@
 - `prepare_device_catalog.py`를 다시 실행해 출력이 일치하는 것을 확인했다. 원본 345개 단자의 ID·좌표·표기를 대조했다. `godot --headless --path godot-simulator --fixed-fps 60 --script tests/phase_three.gd -- --fresh`에서 상단 광선으로 360개 단자를 확인하고, 회전 전후 11개 대표 단자를 클릭했다. 기울인 장착면의 공구 축 및 전선 입구와, 레버형 서보 단자에서 입구와 누르는 위치가 구별되는지도 확인했다. `phase_two.gd`·`phase_one.gd` 회귀 검사도 통과했다.
 - Godot 4.6.3 Linux Compatibility의 Mesa llvmpipe에서 1280×720 [제어판](docs/images/godot-stage3-panel.png)·[PLC](docs/images/godot-stage3-plc.png)·[서보](docs/images/godot-stage3-servo.png)·[릴레이](docs/images/godot-stage3-relay.png)를 촬영했다. 새 GLB 12개는 약 8.6MiB다. 덕트 분할 수를 줄여 판과 레일·덕트의 원본 삼각형이 111,084개에서 36,780개가 됐다. 학교 PC 프레임 시간은 미측정이다.
 - 남은 확인은 실물 명판·단자표와 대조, 기구 높이·입구 실측, HMI·로봇 제어기 상세화, 4단계 조립 규칙 육안 확인이다. 설치·분해·다중 배선의 장기 상태는 기존 단계 계획을 따른다.
+
+## 9. Godot 4.8 전환
+
+- 착수 기준은 `b218a766800922417654dde4871f24c47c048ea6`이다. 사용자의 4.8 에디터에 맞춰 신규 프로젝트 기능 버전을 4.8로 올리고, 4.8 에디터가 갱신한 GLB 가져오기 설정 16개를 반영했다. 같은 모델 및 저장 경로와 Compatibility 렌더러를 사용한다.
+- 공식 `4.8.stable.official.6b1d9928d` Linux 일반판의 배포 체크섬을 확인했다. 깨끗한 프로젝트 복사본에서 `--headless --editor --import`, `--quit-after 18 -- --fresh` 및 1~3단계 회귀 검사가 통과했다. [실행 명령](godot-simulator/README.md#개발과-확인)
+- 4.6.3에서 생성한 시험용 배선 저장 파일로 4.8 기본 장면을 열었다. 이어진 단자의 도통과 이전 전선 모양을 읽었고, 읽기 후 파일 내용이 일치했다. 검사에는 격리한 사용자 폴더를 사용했다.
+- Xvfb와 Mesa llvmpipe의 1280×720 Compatibility에서 제어판 전체 및 PLC·서보·릴레이 확대 화면을 비교했다. 화면을 띄운 3단계 검사도 통과했다. Godot 4.8 설치본은 이 클라우드의 `/workspace/scratch/godot48-upgrade/bin/`에 두었다. 기본 `godot` 명령의 버전을 먼저 확인한다.
+- 기존 작업실과 웹 프로젝트의 엔진 설정 및 파일은 기준 커밋과 동일하다. Windows·학교 PC의 실기 성능은 후속 검증 대상이다.
 
 매 개발 작업마다 **DEVELOPMENT_PLAN.md와 HANDOFF.md를 함께 갱신**한다. 기존 HTML과 `godot-workshop/`, 사용자 자산은 보존한다. Windows 설치 빌드·태그·Releases·앱 자동 업데이트는 사용자가 명시적으로 요청할 때만 실행한다.
