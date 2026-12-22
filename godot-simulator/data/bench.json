@@ -1,0 +1,255 @@
+{
+  "source": "godot-workshop/assets/layout.json @ 005cc07. Sample layout and modeled heights are provisional.",
+  "terminal_block_origin": [
+    -51,
+    57
+  ],
+  "relay_origins": [
+    [
+      20,
+      -55
+    ],
+    [
+      56,
+      -55
+    ]
+  ],
+  "terminal_block": [
+    {
+      "key": "1.t",
+      "x": 6.3,
+      "z": 8,
+      "sign": -1,
+      "screw_y": 15,
+      "entry_y": 11,
+      "entry_offset": 12
+    },
+    {
+      "key": "1.b",
+      "x": 6.3,
+      "z": 34,
+      "sign": 1,
+      "screw_y": 15,
+      "entry_y": 11,
+      "entry_offset": 12
+    },
+    {
+      "key": "2.t",
+      "x": 14.9,
+      "z": 8,
+      "sign": -1,
+      "screw_y": 15,
+      "entry_y": 11,
+      "entry_offset": 12
+    },
+    {
+      "key": "2.b",
+      "x": 14.9,
+      "z": 34,
+      "sign": 1,
+      "screw_y": 15,
+      "entry_y": 11,
+      "entry_offset": 12
+    },
+    {
+      "key": "3.t",
+      "x": 23.5,
+      "z": 8,
+      "sign": -1,
+      "screw_y": 15,
+      "entry_y": 11,
+      "entry_offset": 12
+    },
+    {
+      "key": "3.b",
+      "x": 23.5,
+      "z": 34,
+      "sign": 1,
+      "screw_y": 15,
+      "entry_y": 11,
+      "entry_offset": 12
+    },
+    {
+      "key": "4.t",
+      "x": 32.1,
+      "z": 8,
+      "sign": -1,
+      "screw_y": 15,
+      "entry_y": 11,
+      "entry_offset": 12
+    },
+    {
+      "key": "4.b",
+      "x": 32.1,
+      "z": 34,
+      "sign": 1,
+      "screw_y": 15,
+      "entry_y": 11,
+      "entry_offset": 12
+    },
+    {
+      "key": "5.t",
+      "x": 40.7,
+      "z": 8,
+      "sign": -1,
+      "screw_y": 15,
+      "entry_y": 11,
+      "entry_offset": 12
+    },
+    {
+      "key": "5.b",
+      "x": 40.7,
+      "z": 34,
+      "sign": 1,
+      "screw_y": 15,
+      "entry_y": 11,
+      "entry_offset": 12
+    },
+    {
+      "key": "6.t",
+      "x": 49.3,
+      "z": 8,
+      "sign": -1,
+      "screw_y": 15,
+      "entry_y": 11,
+      "entry_offset": 12
+    },
+    {
+      "key": "6.b",
+      "x": 49.3,
+      "z": 34,
+      "sign": 1,
+      "screw_y": 15,
+      "entry_y": 11,
+      "entry_offset": 12
+    }
+  ],
+  "relay": [
+    {
+      "key": "5",
+      "x": 26.4,
+      "z": 5,
+      "sign": -1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "6",
+      "x": 19.1,
+      "z": 5,
+      "sign": -1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "7",
+      "x": 11.8,
+      "z": 5,
+      "sign": -1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "8",
+      "x": 4.5,
+      "z": 5,
+      "sign": -1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "1",
+      "x": 26.4,
+      "z": 13.5,
+      "sign": -1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "2",
+      "x": 19.1,
+      "z": 13.5,
+      "sign": -1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "3",
+      "x": 11.8,
+      "z": 13.5,
+      "sign": -1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "4",
+      "x": 4.5,
+      "z": 13.5,
+      "sign": -1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "14",
+      "x": 4.5,
+      "z": 61.5,
+      "sign": 1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "13",
+      "x": 26.4,
+      "z": 61.5,
+      "sign": 1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "9",
+      "x": 26.4,
+      "z": 70,
+      "sign": 1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "10",
+      "x": 19.1,
+      "z": 70,
+      "sign": 1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "11",
+      "x": 11.8,
+      "z": 70,
+      "sign": 1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    },
+    {
+      "key": "12",
+      "x": 4.5,
+      "z": 70,
+      "sign": 1,
+      "screw_y": 12,
+      "entry_y": 11.3,
+      "entry_offset": 3.6
+    }
+  ]
+}

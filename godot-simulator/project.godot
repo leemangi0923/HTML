@@ -1,0 +1,20 @@
+config_version=5
+
+[application]
+config/name="1과제 3D 작업대"
+config/version="0.1.0"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+run/main_scene="res://scenes/workbench.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Task1GodotSimulator"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=1
+textures/default_filters/use_nearest_mipmap_filter=false

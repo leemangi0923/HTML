@@ -1,6 +1,6 @@
 # 작업 인수인계
 
-2026-12-22 한국 시간 · **0단계 핵심 검토 완료, 1단계 제작 준비**
+2026-12-22 한국 시간 · **1단계 진행 중 · Godot v0.1.0 작업대**
 
 [개발 계획](DEVELOPMENT_PLAN.md) · [검토 근거와 실제 기존 화면](docs/godot-review.md) · [작업 지침](AGENTS.md)
 
@@ -8,17 +8,22 @@
 
 전국기능경기대회 산업용로봇 1과제 전장설계·로봇 연동장치 조립을 연습하는 독립형 Godot 3D 게임이 목표다. 정밀 작업 모드가 우선이다. 첫 장면은 **책상·철판·TB·릴레이 소켓과 본체·짧은 덕트·전선·드라이버·실내광**으로 제한한다. 실제 장비와 연결하지 않는다.
 
-`godot-simulator/`는 아직 없다. 이번 작업은 설계 재검토·진단·문서 개선까지다. 기존 웹과 Godot의 재현 문제는 원본에 패치하지 않았다. 다음 개발에서는 [계획 10절](DEVELOPMENT_PLAN.md#10-1단계-그래픽-품질-검증-장면)의 1A부터 시작한다. 기존 구현을 통째로 복사하거나 여러 종류의 기구부터 양산하지 않는다.
+신규 [godot-simulator](godot-simulator/README.md)의 `project.godot`을 Godot 4.6.3 일반판에서 열고 F5로 실행한다. 1A와 1C의 한 가닥 흐름을 구현했다. 1B 모델은 기존 단자 위치를 참고한 잠정 외형으로 렌더링했다. 1D의 데이터·저장 검사를 먼저 실행했고 다중 물리는 남아 있다. [계획 10절](DEVELOPMENT_PLAN.md#10-1단계-그래픽-품질-검증-장면)
+
+- [모델 제작기](godot-simulator/tools/model_workbench.py)가 작업대, 철판·레일·덕트, TB와 릴레이 GLB를 생성한다. [bench.json](godot-simulator/data/bench.json)이 기존 TB 6열과 R1/R2의 평면 나사 좌표, 새로 잡은 깊이와 입구 위치를 제공한다.
+- [작업대 스크립트](godot-simulator/scripts/workbench.gd)가 카메라·숫자·조임 표시와 실제 입력을 연결한다. [전선 상태](godot-simulator/scripts/wire_state.gd)와 [저장](godot-simulator/scripts/workspace_save.gd)은 화면 동작에서 분리했다. 이전 정상 저장은 `.bak`에 남긴다.
+- [전선 표현](godot-simulator/scripts/cable_view.gd)은 판 위 제한된 경로를 재구성한다. Shift+드래그 중에 선을 들어 올리고 놓으면 판으로 내려온다. 이동과 짧은 정착 중에 갱신하며, 정지 상태의 매 프레임에 관 메시를 다시 만들지 않는다.
 
 ## 2. 확인한 기준과 이전 이력
 
 - 경로는 `/workspace/HTML`, 저장소는 [leemangi0923/HTML](https://github.com/leemangi0923/HTML), 기존 웹은 [GitHub Pages](https://leemangi0923.github.io/HTML/)다.
+- 1단계 착수 기준 커밋은 `005cc077b7a87c06406dd7678989cbbfb3879659`다. 시작 시 로컬과 원격 `main`이 일치했다.
 - 재검토 시작 당시 로컬 `work`와 원격 `main`은 모두 `892633e8ac9e1b88e1993e9273eca5acc0866685`였다. 미커밋 변경이 없었고 이 기준 커밋의 GitHub Actions `Simulator regression tests` 성공을 확인했다. 이는 웹 검사이며 신규 Godot의 CI 결과가 아니다.
 - HTML/Electron은 `2.51.0`이다. 웹만 갱신할 때 버전이 유지되므로 기준 SHA도 비교한다. `godot-workshop/`은 `0.8.0`, Godot 4.6 이상, Compatibility, 1280×800, 물리 60Hz다. 이 값은 새 프로젝트의 학교 PC 목표와 별개다.
 - `39a55d9` HMI 느슨한 철판 조립 → `a33664e` 앞면 링 → `2692ea9` 검사 재료 바닥·나무판 허용 → `062c88f` 제어기 인접 면 보완 → `266a6b0` 푸시 확인 → `892633e` 개발 계획과 갱신 지침 순이다.
 - `908edcf`에서 제거한 대상은 브라우저용 3D 실행 코드다. Godot 중단 사유는 기록만으로 확인되지 않았다. [이전 2D 계획](docs/2d-update-plan.md)은 당시 이력이다. 전기기능사 영상은 조작 참고용이며 대상 과제와 자산은 산업용로봇에 맞춰 독자적으로 만든다.
 
-## 3. 이번 변경
+## 3. 0단계에 남긴 비교 자료
 
 | 경로 | 내용 |
 | --- | --- |
@@ -42,7 +47,7 @@
 - [작업 구역](docs/workspace-grid.md)은 준비·바닥 제작·책상 배선과 검사·로봇 옆면 고정으로 이어진다. PLC와 위치 결정 카드는 한 묶음이다. 전원 케이블과 컨베이어는 책상·바닥·나무판 위에 둘 수 있다. 제어판은 검사할 때 책상에 둔다.
 - 운반 시 외부선만 분리하면 검사 기록을 보존한다. 실제 내부 회로 변경이나 잘못된 재연결은 재검사한다. 네 클램프를 하나씩 설치한다. [제어기 옆면](docs/controller-side-surface.md)의 포트 외형과 실제 신호 정의는 구분한다.
 
-## 5. 실행 결과와 한계
+## 5. 0단계 실행 결과와 한계
 
 [재현 명령 전체](docs/godot-review.md#7-재현-방법)를 참고한다. Linux에서 원본 프로젝트를 임시 복사하고 XDG 사용자 데이터·캐시·설정을 분리했다.
 
@@ -55,11 +60,11 @@
 | 정적 확인 | `node --check scripts/review/task1-data.cjs`, `git diff --cached --check` 통과. 버전·이력·코드 경로와 자료 출처, 문서의 로컬 링크·이미지 크기·원본 보존을 점검했다. |
 | 미실행·미확인 | 참고 영상은 HTTP 403으로 시청 불가. 신규 Godot 장면·Windows 실행·학교 UHD 770 성능·공식 과제 기준은 미검증이다. 로컬 웹 전체 회귀 및 설치 빌드는 실행하지 않았다. |
 
-## 6. 다음 개발 순서
+## 6. 1단계 실행 결과와 후속 작업
 
-1. [AGENTS.md](AGENTS.md), 개발 계획과 이 문서를 읽고 현재 checkout·원격·버전·미커밋 상태를 다시 확인한다. 구 `scripts/export-workbench.cjs`와 `scripts/prepare-godot-assets.cjs`는 각각 기존 참조·게임 자산에 쓰므로 새 데이터 추출에 그대로 실행하지 않는다.
-2. [자료 목록](DEVELOPMENT_PLAN.md#11-추가로-필요한-자료)의 TB와 14핀 소켓·릴레이 사진 및 실측을 먼저 확인한다. 없으면 카메라와 배치 점검만 임시 규격으로 진행하고 실물 품질로 승인하지 않는다.
-3. 별도 프로젝트에서 1A~1C를 구현한다. 판과 단자 좌표 → 사선에서 보이는 실물 구조 → 한 가닥 삽입·조임·경로·취소·복원 순으로 검증한다. 조건이 바뀔 때 같은 카메라 위치에서 실제 Godot 화면을 남긴다.
-4. 1D~1E에서 여러 선의 시간·충돌·복원, Windows 학교 PC 720p를 확인한다. 실측이 없으면 그 사실과 남은 검증 절차를 기록한다.
+- Blender 4.3.2에서 네 개 GLB를 생성하고 Godot 4.6.3 Linux에서 가져왔다. 새 앱의 저장 경로는 `Task1GodotSimulator/phase-one.json`이다. 검사에서는 XDG 경로를 분리하고 `--fresh`와 별도 슬롯을 사용했다.
+- `godot --headless --path godot-simulator --script tests/phase_one.gd -- --fresh` 통과. 단자 선택, 삽입, 미조임 미도통, 조임 도통, 옆 단자 선택, 드래그와 취소 이력, 장착면 10도 회전, 같은 경로 복원, 정상본 백업, 잘못된 형식의 기존 파일 보존을 검사했다.
+- Xvfb의 Mesa llvmpipe에서 `--headless`를 제외하고 실행해 1280×720 Compatibility 화면을 확인했다. [작업대](docs/images/godot-stage1-workbench.png) · [릴레이 확대](docs/images/godot-stage1-relay.png) · [정면](docs/images/godot-stage1-front.png). 캡처는 화면 품질 검사에 사용했다. 학교 PC의 UHD 770·Windows 성능은 후속 실측 대상이다.
+- 첫 장면에서 시험 패널과 두 소켓 외형을 확인한 뒤 TB와 릴레이 실측 사진을 대조한다. 전선 규격, 덕트 충돌과 길이 제약, 다중 전선 부하를 준비한다. 부하 기준은 개발 계획 8절·10절을 사용한다.
 
 매 개발 작업마다 **DEVELOPMENT_PLAN.md와 HANDOFF.md를 함께 갱신**한다. 기존 HTML과 `godot-workshop/`, 사용자 자산은 보존한다. Windows 설치 빌드·태그·Releases·앱 자동 업데이트는 사용자가 명시적으로 요청할 때만 실행한다.
