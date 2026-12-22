@@ -1,14 +1,14 @@
 # 작업 인수인계
 
-2026-12-22 한국 시간 · **1단계 진행 중 · Godot v0.1.0 작업대**
+2026-12-22 한국 시간 · **2단계 작업실 구현 · Godot v0.2.0**
 
 [개발 계획](DEVELOPMENT_PLAN.md) · [검토 근거와 실제 기존 화면](docs/godot-review.md) · [작업 지침](AGENTS.md)
 
 ## 1. 다음 작업의 출발점
 
-전국기능경기대회 산업용로봇 1과제 전장설계·로봇 연동장치 조립을 연습하는 독립형 Godot 3D 게임이 목표다. 정밀 작업 모드가 우선이다. 첫 장면은 **책상·철판·TB·릴레이 소켓과 본체·짧은 덕트·전선·드라이버·실내광**으로 제한한다. 실제 장비와 연결하지 않는다.
+전국기능경기대회 산업용로봇 1과제 전장설계·로봇 연동장치 조립을 연습하는 독립형 Godot 3D 게임이 목표다. 정밀 작업 모드가 우선이다. 배선 책상에서 1단계 단자대와 릴레이 장면을 사용하며, 실습실을 돌면서 준비·배치·운반을 연습한다. 실제 장비와 연결하지 않는다.
 
-신규 [godot-simulator](godot-simulator/README.md)의 `project.godot`을 Godot 4.6.3 일반판에서 열고 F5로 실행한다. 1A와 1C의 한 가닥 흐름을 구현했다. 1B 모델은 기존 단자 위치를 참고한 잠정 외형으로 렌더링했다. 1D의 데이터·저장 검사를 먼저 실행했고 다중 물리는 남아 있다. [계획 10절](DEVELOPMENT_PLAN.md#10-1단계-그래픽-품질-검증-장면)
+신규 [godot-simulator](godot-simulator/README.md)의 `project.godot`을 Godot 4.6.3 일반판에서 열고 F5로 실행한다. 기본 진입점은 `workshop.tscn`이며 1A와 1C의 한 가닥 배선은 배선 책상에 있다. 1B 모델은 기존 단자 위치를 참고한 잠정 외형으로 렌더링했다. 1D의 데이터·저장 검사를 먼저 실행했고 다중 물리는 남아 있다. [계획 10절](DEVELOPMENT_PLAN.md#10-1단계-그래픽-품질-검증-장면)
 
 - [모델 제작기](godot-simulator/tools/model_workbench.py)가 작업대, 철판·레일·덕트, TB와 릴레이 GLB를 생성한다. [bench.json](godot-simulator/data/bench.json)이 기존 TB 6열과 R1/R2의 평면 나사 좌표, 새로 잡은 깊이와 입구 위치를 제공한다.
 - [작업대 스크립트](godot-simulator/scripts/workbench.gd)가 카메라·숫자·조임 표시와 실제 입력을 연결한다. [전선 상태](godot-simulator/scripts/wire_state.gd)와 [저장](godot-simulator/scripts/workspace_save.gd)은 화면 동작에서 분리했다. 이전 정상 저장은 `.bak`에 남긴다.
@@ -17,6 +17,7 @@
 ## 2. 확인한 기준과 이전 이력
 
 - 경로는 `/workspace/HTML`, 저장소는 [leemangi0923/HTML](https://github.com/leemangi0923/HTML), 기존 웹은 [GitHub Pages](https://leemangi0923.github.io/HTML/)다.
+- 2단계 착수 기준 커밋은 `31318f5000e38949ab3b3176e5e543b5a4171098`다. 시작 시 로컬과 원격 `main`이 일치했다.
 - 1단계 착수 기준 커밋은 `005cc077b7a87c06406dd7678989cbbfb3879659`다. 시작 시 로컬과 원격 `main`이 일치했다.
 - 재검토 시작 당시 로컬 `work`와 원격 `main`은 모두 `892633e8ac9e1b88e1993e9273eca5acc0866685`였다. 미커밋 변경이 없었고 이 기준 커밋의 GitHub Actions `Simulator regression tests` 성공을 확인했다. 이는 웹 검사이며 신규 Godot의 CI 결과가 아니다.
 - HTML/Electron은 `2.51.0`이다. 웹만 갱신할 때 버전이 유지되므로 기준 SHA도 비교한다. `godot-workshop/`은 `0.8.0`, Godot 4.6 이상, Compatibility, 1280×800, 물리 60Hz다. 이 값은 새 프로젝트의 학교 PC 목표와 별개다.
@@ -66,5 +67,13 @@
 - `godot --headless --path godot-simulator --script tests/phase_one.gd -- --fresh` 통과. 단자 선택, 삽입, 미조임 미도통, 조임 도통, 옆 단자 선택, 드래그와 취소 이력, 장착면 10도 회전, 같은 경로 복원, 정상본 백업, 잘못된 형식의 기존 파일 보존을 검사했다.
 - Xvfb의 Mesa llvmpipe에서 `--headless`를 제외하고 실행해 1280×720 Compatibility 화면을 확인했다. [작업대](docs/images/godot-stage1-workbench.png) · [릴레이 확대](docs/images/godot-stage1-relay.png) · [정면](docs/images/godot-stage1-front.png). 캡처는 화면 품질 검사에 사용했다. 학교 PC의 UHD 770·Windows 성능은 후속 실측 대상이다.
 - 첫 장면에서 시험 패널과 두 소켓 외형을 확인한 뒤 TB와 릴레이 실측 사진을 대조한다. 전선 규격, 덕트 충돌과 길이 제약, 다중 전선 부하를 준비한다. 부하 기준은 개발 계획 8절·10절을 사용한다.
+
+## 7. 2단계 작업실과 카메라
+
+- [workshop.tscn](godot-simulator/scenes/workshop.tscn)과 [작업실 제어](godot-simulator/scripts/workshop.gd)에 네 구역 전환, 정밀 카메라, 1인칭과 작업대 진입, 벽·가림판 숨김과 복구를 연결했다. [작업실 모형](godot-simulator/scripts/workshop_room.gd)에서 배치, 물체 충돌체, 지지 표면과 운반 재료를 정의한다.
+- [운반](godot-simulator/scripts/workshop_carry.gd)은 표면 위 전체 발자국과 충돌 검사에 따라 배치하고 취소·직전 내려놓기를 복원한다. 전원 케이블과 컨베이어를 바닥·나무판·책상에 둘 수 있다. 재료의 위치는 실행 중에만 유지한다. [도면](godot-simulator/scripts/wiring_drawing.gd)은 확대와 드래그, 도통 상태 표시를 제공한다.
+- Godot 4.6.3 Linux에서 프로젝트 가져오기와 기본 장면 시작을 확인했다. `tests/phase_two.gd`의 구역·카메라·도면·걷기와 충돌·앉기·배선 책상 접근·재료 표면과 취소 검사, `tests/phase_one.gd`의 한 가닥 배선·저장 회귀 검사를 실행했다. 재현 명령은 [프로젝트 README](godot-simulator/README.md)에 있다.
+- Compatibility의 1280×720 실제 화면을 Xvfb와 Mesa llvmpipe에서 검토했다. [전체](docs/images/godot-stage2-overview.png) · [1인칭](docs/images/godot-stage2-walk.png) · [도면](docs/images/godot-stage2-drawing.png) · [나무판 배치](docs/images/godot-stage2-floor.png)
+- 학교 실측을 바탕으로 책상·프로파일·기구 외형을 대조하고, 모델과 실제 설치 치수를 문서화한다. 3단계 기구 검증과 별개로 1단계에서 남은 전선 부하 및 UHD 770 확인을 계속 추적한다.
 
 매 개발 작업마다 **DEVELOPMENT_PLAN.md와 HANDOFF.md를 함께 갱신**한다. 기존 HTML과 `godot-workshop/`, 사용자 자산은 보존한다. Windows 설치 빌드·태그·Releases·앱 자동 업데이트는 사용자가 명시적으로 요청할 때만 실행한다.

@@ -9,6 +9,10 @@ const SCALE_MM := 0.001
 const ACCENT := Color("#ffbf69")
 const GREEN := Color("#85dfae")
 
+var embedded_in_workshop := false
+var station_enabled := true
+var overlay := CanvasLayer.new()
+
 var state := BenchWireState.new()
 var storage := BenchWorkspaceSave.new()
 var history: Array[Dictionary] = []
@@ -32,15 +36,17 @@ var elapsed_since_readout := 0.0
 var frames_since_readout := 0
 
 func _ready() -> void:
-	_build_lighting()
+	if not embedded_in_workshop:
+		_build_lighting()
 	_build_workbench()
 	_build_interface()
 	camera.fov = 38.0
 	camera.near = 0.008
 	camera.far = 3.0
 	add_child(camera)
-	camera.current = true
+	camera.current = not embedded_in_workshop
 	camera.preset("orbit")
+	set_station_enabled(not embedded_in_workshop)
 	if "--fresh" not in OS.get_cmdline_user_args():
 		_load_workspace(false)
 	_refresh()
@@ -87,13 +93,14 @@ func _build_workbench() -> void:
 		var wood_material := ShaderMaterial.new()
 		wood_material.shader = WOOD
 		wood.material_override = wood_material
-	var floor_mesh := MeshInstance3D.new()
-	var floor_box := BoxMesh.new()
-	floor_box.size = Vector3(8, 0.02, 8)
-	floor_mesh.mesh = floor_box
-	floor_mesh.position.y = -0.222
-	floor_mesh.material_override = _material(Color("#56616b"), 0.86)
-	add_child(floor_mesh)
+	if not embedded_in_workshop:
+		var floor_mesh := MeshInstance3D.new()
+		var floor_box := BoxMesh.new()
+		floor_box.size = Vector3(8, 0.02, 8)
+		floor_mesh.mesh = floor_box
+		floor_mesh.position.y = -0.222
+		floor_mesh.material_override = _material(Color("#56616b"), 0.86)
+		add_child(floor_mesh)
 	plate.name = "PanelSpace"
 	add_child(plate)
 	plate.add_child(PANEL.instantiate())
@@ -187,7 +194,17 @@ func _relay_blocks(point: Vector3) -> bool:
 			return true
 	return false
 
+func set_station_enabled(enabled: bool) -> void:
+	station_enabled = enabled
+	overlay.visible = enabled
+	if enabled:
+		camera.make_current()
+	elif grabbing:
+		_cancel_grab()
+
 func _unhandled_input(event: InputEvent) -> void:
+	if not station_enabled:
+		return
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
@@ -239,7 +256,7 @@ func _select(id: String) -> void:
 
 func _focus(id: String) -> void:
 	_select(id)
-	camera.preset("focus", plate.to_global(ports[id].screw))
+	camera.preset("focus", to_local(plate.to_global(ports[id].screw)))
 
 func _apply_action(action: String) -> void:
 	if grabbing:
@@ -302,6 +319,8 @@ func _finish_grab() -> void:
 	_refresh_hud()
 
 func _cancel_grab() -> void:
+	if not grabbing:
+		return
 	grabbing = false
 	wire_lift = 0.0
 	status = "전선의 이동을 취소했습니다."
@@ -377,7 +396,6 @@ func _process(delta: float) -> void:
 		frames_since_readout = 0
 
 func _build_interface() -> void:
-	var overlay := CanvasLayer.new()
 	add_child(overlay)
 	var ui := Control.new()
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -413,10 +431,10 @@ func _build_interface() -> void:
 	_button(files, "저장   S", _save_workspace)
 	_button(files, "불러오기   L", _load_workspace)
 
-	var metrics := _card(ui, Vector2(-231, 20), Vector2(207, 52), Control.PRESET_TOP_RIGHT)
+	var metrics := _card(ui, Vector2(-231, 66 if embedded_in_workshop else 20), Vector2(207, 52), Control.PRESET_TOP_RIGHT)
 	performance = _label(metrics, "프레임 시간 측정 중", 14, Color("#d6e0e9"))
 
-	var navigation := _card(ui, Vector2(-346, -127), Vector2(322, 104), Control.PRESET_BOTTOM_RIGHT)
+	var navigation := _card(ui, Vector2(-346, -183 if embedded_in_workshop else -127), Vector2(322, 104), Control.PRESET_BOTTOM_RIGHT)
 	var views := HBoxContainer.new()
 	navigation.add_child(views)
 	_button(views, "사선   1", camera.preset.bind("orbit"))
@@ -424,7 +442,7 @@ func _build_interface() -> void:
 	_button(views, "정면   3", camera.preset.bind("front"))
 	_label(navigation, "우클릭 회전  ·  휠 이동 및 확대\nShift+드래그로 전선 정리", 13, Color("#bac7d3"))
 
-	var notice := _card(ui, Vector2(24, -96), Vector2(560, 73), Control.PRESET_BOTTOM_LEFT)
+	var notice := _card(ui, Vector2(24, -152 if embedded_in_workshop else -96), Vector2(560, 73), Control.PRESET_BOTTOM_LEFT)
 	_label(notice, "배선 상태", 12, ACCENT)
 	tip = _label(notice, "", 15, Color("#e2eaf2"))
 
