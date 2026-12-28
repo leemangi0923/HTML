@@ -1,5 +1,11 @@
 # 로봇 연동장치 조립 시뮬레이터
 
+## 다운로드
+
+**[최신 3D 시뮬레이터 ZIP 받기](https://raw.githubusercontent.com/leemangi0923/HTML/main/downloads/task1-godot-4.8-latest.zip)**
+
+압축을 풀고 **Godot 4.8**에서 `godot-simulator/project.godot`을 가져온 뒤 **F5**를 누르세요. [다운로드 모음](downloads/README.md) · [3D 조작 안내](godot-simulator/README.md) · [기존 2D 웹 실행](https://leemangi0923.github.io/HTML/)
+
 ## 현재 개발 방향과 인수인계
 
 기존 HTML과 Godot 작업실 원본을 보존하면서 산업용로봇 1과제용 Godot 3D 시뮬레이터를 별도 프로젝트로 개발합니다. [개발 계획](DEVELOPMENT_PLAN.md)과 [현재 상태·다음 작업](HANDOFF.md)을 개발할 때마다 함께 갱신합니다. [기존 코드 검토와 Godot 실측 근거](docs/godot-review.md) · [프로젝트 작업 지침](AGENTS.md)

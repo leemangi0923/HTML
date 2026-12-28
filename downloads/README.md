@@ -1,0 +1,11 @@
+# 다운로드
+
+| 원하는 버전 | 받는 곳 |
+| --- | --- |
+| **최신 3D 실습실 · Godot 4.8** | **[3D 시뮬레이터 ZIP 다운로드](https://raw.githubusercontent.com/leemangi0923/HTML/main/downloads/task1-godot-4.8-latest.zip)** |
+| 기존 2D 웹 | [브라우저에서 실행](https://leemangi0923.github.io/HTML/) |
+| 기존 2D Windows 설치판 · v2.51.0 | [Windows 설치 파일](https://github.com/leemangi0923/HTML/releases/tag/v2.51.0) |
+
+3D 시뮬레이터 ZIP은 약 12MB입니다. 압축을 푼 뒤 **Godot 4.8** 프로젝트 관리자에서 `godot-simulator/project.godot`을 가져오고 **F5**를 누르세요. [3D 조작 안내](../godot-simulator/README.md)
+
+이 폴더의 `task1-godot-v0.*.zip`은 이전 Godot 작업실 자료입니다.

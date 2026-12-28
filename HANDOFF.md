@@ -402,3 +402,8 @@
 - 500·575mm DIN 레일에 실제 슬롯과 가공 구멍을 넣고 덕트에 무광 재질을 적용했다. 레일의 치수, 외곽 좌표, 가공 구멍과 슬롯은 대상 메시를 검사한다. [레일 원본](godot-simulator/experiments/sculta/din_rail.sculta) · [회귀 검사](godot-simulator/tests/phase_three.gd)
 - 격리 복사본을 Godot 4.8에 가져와 `phase_two`, `phase_three`, `equipment_work`에 통과했다. Linux Compatibility 1280×720에서 같은 카메라로 실제 장면을 비교했다. 제어판 전체의 그리기 요청은 606→628, 프리미티브는 404,104→376,358이었다. UHD 770 프레임 시간은 실측이 남아 있다. [실습 화면 비교](docs/images/godot-sculta-catalog-comparison.png)
 - `/workspace/task1-godot-4.8-sculta.zip`에 Godot 프로젝트와 이번 렌더를 묶고 ZIP 무결성을 확인했다.
+
+## 51. GitHub 다운로드 안내
+
+- Sculta까지 반영한 Godot 4.8 프로젝트 ZIP을 `downloads/task1-godot-4.8-latest.zip`에 두고, 저장소 README 맨 위와 다운로드 안내에 직접 받기 링크를 추가했다. [다운로드 모음](downloads/README.md)
+- ZIP 무결성과 `godot-simulator/project.godot` 포함을 확인했다. 해당 프로젝트는 커밋 `9fb38f8`의 Godot 실습실을 기준으로 한다. 기존 2D 웹과 Windows 설치판 링크를 다운로드 안내에서 구분한다.
