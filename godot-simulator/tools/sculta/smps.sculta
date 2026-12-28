@@ -1,0 +1,99 @@
+# Autonics SPB-120-24 appearance from the project's photo reference.
+# The game outline, installed depth and seven port centres come from device_catalog.json.
+# Sculta (x,y,z) = catalog (x,-z,y), origin at the lower left of the mounting outline.
+units("mm")
+
+width = 50
+length = 95
+def round_box(w, d, z_min, z_max, r) = extrude2d(fillet2d([(-w/2,-d/2,r),(w/2,-d/2,r),(w/2,d/2,r),(-w/2,d/2,r)],segs=4), z_min, z_max)
+def pale() = (0.58, 0.59, 0.53)
+def dark() = (0.055, 0.060, 0.053)
+
+_terminal_points = [(x,-6,0) for x in [9,19,31,41]] + [(x,-89,0) for x in [10,22,34]]
+_output = [(x,-6,0) for x in [9,19,31,41]]
+_input = [(x,-89,0) for x in [10,22,34]]
+
+base = round_box(width,length,0.0,5.85,1.4) | bevel(top_rim,0.30,segs=2) | move(width/2,-length/2,0)
+  | cut(round_box(54,35.8,-1.2,3.4,0.50),at=(25,-47.5,0))
+  | smooth(angle=32,weighted=true) | mat("Dark DIN base",color=dark(),roughness=0.74) | group("SMPS/Housing")
+din_latch = round_box(15.9,4.6,1.20,3.4,0.56) | move(25,-62.7,0)
+  | cut(round_box(5.0,1.9,0.3,1.8,0.30),at=(25,-62.7,0))
+  | mat("DIN release latch",color=(0.20,0.22,0.19),roughness=0.60) | group("SMPS/Housing")
+
+# The open terminal ledges and separate wire bores leave the guided approach visible.
+_main_shell = round_box(width,length,5.85,40,1.24) | bevel(top_rim,0.46,segs=2) | move(width/2,-length/2,0)
+_vents = [-6.0-i*2.45 for i in range(4)] + [-27.8-i*2.75 for i in range(13)] + [-80.0-i*2.55 for i in range(5)]
+lower_housing = _main_shell
+  | cut(round_box(45.7,11.65,31.1,41.1,0.49),at=[(25,-7.03,0),(25,-87.97,0)])
+  | cut(cyl(1.64,6.5,axis=y,segs=18),at=[(x,-1.5,37.2) for x in [9,19,31,41]]+[(x,-93.5,37.2) for x in [10,22,34]])
+  | cut(round_box(3.8,1.35,-9.8,9.8,0.44),at=[(x,y,22.9) for x in [0,50] for y in _vents])
+  | smooth(angle=29,weighted=true) | mat("Textured ivory casing",color=pale(),roughness=0.66) | group("SMPS/Housing")
+
+# Dark back walls at the ends of the slots give the thin case an observable recess.
+_vent_inner = round_box(0.10,1.21,-9.69,9.69,0.042)
+  | mat("Vents inside wall",color=(0.067,0.075,0.071),roughness=0.92)
+inst(_vent_inner,at=[(x,y,22.9) for x in [1.84,48.16] for y in _vents],group="SMPS/Housing",name="vent_interior")
+
+cover_case = round_box(width,65,40,59,1.02) | bevel(top_rim,0.60,segs=2) | move(width/2,-47.5,0)
+  | smooth(angle=29,weighted=true) | mat("Textured ivory casing",color=pale(),roughness=0.66) | group("SMPS/Housing")
+
+# The corners of the film are rounded and remain inside the molded nameplate rail.
+front_label = round_box(43.56,61.24,59,59.24,0.63) | move(25,-47.47,0)
+  | mat("SMPS printed nameplate",color=(0.046,0.057,0.048),roughness=0.58) | group("SMPS/Face")
+
+# Terminal cages have recessed cross-slot screws. Both axes come directly from the catalog.
+_cell = round_box(8.85,9.98,31.10,41.96,0.43)
+  | cut(cyl(3.18,3.6,segs=24,z0=39.35))
+  | cut(cyl(1.54,6.7,axis=y,segs=18,at=(0,3.35,37.2)))
+  | smooth(angle=28,weighted=true) | mat("Terminal phenolic cassette",color=(0.037,0.040,0.032),roughness=0.63)
+inst(_cell,at=_output,group="SMPS/Terminals",name="output_cassette")
+inst(_cell,at=_input,rot=[(0,0,180) for t in _input],group="SMPS/Terminals",name="input_cassette")
+_insert = round_box(7.98,8.75,41.95,42.14,0.34) | cut(cyl(3.170,1.0,segs=24,at=(0,0,42.02)))
+  | mat("Stamped brass cage",color=(0.62,0.45,0.23),metallic=0.84,roughness=0.33)
+inst(_insert,at=_terminal_points,group="SMPS/Terminals",name="brass_cage")
+_screw = cyl(2.48,1.23,segs=24,z0=39.77) | bevel(top_rim,0.22,segs=2)
+  | cut(box(3.65,0.58,0.63,at=(0,0,40.89)))
+  | cut(box(0.58,3.65,0.63,at=(0,0,40.89)))
+  | smooth(angle=29,weighted=true) | mat("Nickel plated cross recess screw",color=(0.69,0.70,0.70),metallic=0.76,roughness=0.31)
+inst(_screw,at=_terminal_points,group="SMPS/Terminals",name="cross_screw")
+
+# Hinged terminal covers fold toward the face, leaving every cable and screwdriver path clear.
+_shield = round_box(43.5,11.8,-0.43,0.43,0.63) | bevel(top_rim,0.12,segs=2)
+  | smooth(angle=32,weighted=true) | mat("Clear molded terminal guard",color=(0.78,0.83,0.77,0.30),roughness=0.18)
+_guard_edge = round_box(43.2,0.46,-0.51,0.49,0.18)
+  | mat("Polycarbonate folded edge",color=(0.81,0.87,0.82,0.55),roughness=0.23)
+angle = 80
+guard_offset_y = 5.9*cos(angle*pi/180)
+guard_offset_z = 5.9*sin(angle*pi/180)
+edge_offset_y = 11.49*cos(angle*pi/180)
+edge_offset_z = 11.49*sin(angle*pi/180)
+upper_guard = _shield | rot(-angle,0,0) | move(25,-12.35-guard_offset_y,42.85+guard_offset_z) | group("SMPS/Guards")
+lower_guard = _shield | rot(angle,0,0) | move(25,-82.65+guard_offset_y,42.85+guard_offset_z) | group("SMPS/Guards")
+upper_guard_edge = _guard_edge | rot(-angle,0,0) | move(25,-12.35-edge_offset_y,42.85+edge_offset_z) | group("SMPS/Guards")
+lower_guard_edge = _guard_edge | rot(angle,0,0) | move(25,-82.65+edge_offset_y,42.85+edge_offset_z) | group("SMPS/Guards")
+_hinge_bracket = round_box(4.6,2.2,39.85,42.88,0.42)
+  | cut(cyl(1.34,5.0,segs=18,axis=x,at=(0,0.38,42.85)))
+  | mat("Hinge support polymer",color=(0.37,0.41,0.36),roughness=0.64)
+inst(_hinge_bracket,at=[(x,-12.73,0) for x in [5.6,44.4]],group="SMPS/Guards",name="output_guard_knuckle")
+inst(_hinge_bracket,at=[(x,-82.27,0) for x in [5.6,44.4]],rot=[(0,0,180),(0,0,180)],group="SMPS/Guards",name="input_guard_knuckle")
+_pin = cyl(1.28,4.85,axis=x,segs=18) | smooth(angle=38,weighted=true)
+  | mat("Guard hinge nylon",color=(0.69,0.74,0.68,0.73),roughness=0.32)
+inst(_pin,at=[(x,y,42.85) for x in [5.6,44.4] for y in [-12.35,-82.65]],group="SMPS/Guards",name="guard_pin")
+
+# Polished indicator windows and inset adjuster surround above the printed label.
+_indicator_ring = cyl(1.88,0.50,segs=24,z0=59.24) | bevel(top_rim,0.08,segs=2)
+  | cut(cyl(1.73,0.9,segs=24,at=(0,0,59.49)))
+  | mat("Indicator recess lip",color=(0.028,0.034,0.026),roughness=0.44)
+inst(_indicator_ring,at=[(10.5,-31,0),(10.5,-37.3,0)],group="SMPS/Face",name="lens_lip")
+_dc_lens = sphere(1.64,segs=22,rings=12) | scale(1,1,0.30) | smooth(38)
+dc_on = _dc_lens | move(10.5,-31,59.732)
+  | mat("DC ON green tinted lens",color=(0.13,0.29,0.083),roughness=0.19) | group("SMPS/Face")
+dc_low = _dc_lens | move(10.5,-37.3,59.732)
+  | mat("DC LOW smoked lens",color=(0.23,0.21,0.11),roughness=0.22) | group("SMPS/Face")
+
+pot_bezel = cyl(3.76,0.61,segs=32,z0=59.24) | bevel(top_rim,0.17,segs=2)
+  | cut(cyl(2.93,2.5,segs=32,at=(0,0,59.5))) | move(36.8,-33.7,0)
+  | smooth(angle=32,weighted=true) | mat("Adjustment collar",color=(0.70,0.71,0.63),roughness=0.44) | group("SMPS/Face")
+adjuster = cyl(2.65,1.1,segs=24,z0=59.24) | bevel(top_rim,0.13,segs=2)
+  | cut(box(4.05,0.65,0.75,at=(0,0,60.19)) | rot(0,0,-25)) | move(36.8,-33.7,0)
+  | smooth(angle=32,weighted=true) | mat("Adjustment dial",color=(0.23,0.25,0.20),roughness=0.46) | group("SMPS/Face")

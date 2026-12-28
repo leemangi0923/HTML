@@ -1,0 +1,105 @@
+# LS XGB PLC XBC-DN32H and XBF-PD02A. Width 130, depth 60, closed height 65 mm.
+# The two individual widths and fine details are estimated from the photos.
+units("mm")
+lid_open = 0
+plc_width = 110
+card_width = 130 - plc_width
+def dark() = (0.248, 0.261, 0.274)
+def graphite() = (0.337, 0.350, 0.367)
+def silver() = (0.635, 0.650, 0.668)
+def recess() = (0.072, 0.080, 0.087)
+def round_box(w, d, z_min, z_max, r) = extrude2d(fillet2d([(-w/2,-d/2,r),(w/2,-d/2,r),(w/2,d/2,r),(-w/2,d/2,r)],segs=4), z_min, z_max)
+
+# Main housing with recessed cooling slots on the front and rear walls.
+_plc_shell = round_box(plc_width,60,3.0,46.0,1.1) | bevel(bottom_rim,0.4,segs=2) | move(plc_width/2,0,0)
+plc_housing = _plc_shell
+  | cut(round_box(20,7,-1.25,1.25,0.28), at=[(x, edge*30, z) for edge in [-1,1] for x in [17,42,67,92] for z in [15,20,25,30,35]])
+  | smooth(angle=30,weighted=true) | mat("PLC charcoal casing",color=dark(),roughness=0.66) | group("PLC")
+_vent_shadow = round_box(19.6,0.3,-1.05,1.05,0.10) | mat("Vent interior",color=(0.132,0.149,0.152),roughness=0.8)
+inst(_vent_shadow,at=[(x, edge*26.65, z) for edge in [-1,1] for x in [17,42,67,92] for z in [15,20,25,30,35]],group="PLC",name="vent_recess")
+din_clip = round_box(25,13,0,4.0,1.2) | move(55,0,0)
+  | mat("DIN latch polymer",color=(0.72,0.73,0.74),roughness=0.68) | group("PLC")
+
+# Vertical walls around the two screw-terminal channels and the front fascia.
+terminal_outer_wall = round_box(108.3,1.95,46,58.5,0.6) | move(55,-28.97,0)
+  | mat("PLC charcoal casing",color=dark(),roughness=0.66) | group("PLC")
+terminal_rear_wall = terminal_outer_wall | move(0,57.94,0) | group("PLC")
+_plc_end_rail = round_box(3.0,54.0,46,62.55,0.65) | bevel(top_rim,0.24,segs=2)
+  | mat("PLC silver gray",color=silver(),roughness=0.55)
+inst(_plc_end_rail,at=[(1.75,0,0),(108.25,0,0)],group="PLC",name="terminal_end")
+_fascia = round_box(104.55,32.25,45.99,64.30,0.62) | bevel(top_rim,0.24,segs=2) | move(55,0,0)
+plc_fascia = _fascia | cut(box(24.4,27.3,9.8,at=(15.55,0,63.0)))
+  | mat("Printed fascia",color=silver(),roughness=0.55) | group("PLC")
+comm_cover = round_box(23.85,26.75,62.4,64.32,0.45) | move(15.55,0,0)
+  | bevel(top_rim,0.21,segs=2)
+  | cut(round_box(4.5,0.72,63.91,64.91,0.21),at=[(25,10,0),(25,-10,0)])
+  | mat("Printed service cover",color=(0.615,0.636,0.658),roughness=0.57) | group("PLC")
+
+# Two terminal banks with two rows of screws apiece. Slots in the heads are cut into the mesh.
+_bank = round_box(102.2,10.8,46,56.1,0.65)
+  | mat("Terminal insulating body",color=recess(),roughness=0.58)
+inst(_bank,at=[(55,-22.55,0),(55,22.55,0)],group="PLC/Terminals",name="bank")
+_divider = round_box(0.82,4.78,56.1,59.4,0.14)
+  | mat("Terminal insulating body",color=recess(),roughness=0.58)
+inst(_divider,at=[(12.635+i*8.47,y,0) for y in [-25.29,-19.81,19.81,25.29] for i in range(11)],group="PLC/Terminals",name="separator")
+_center_bar = round_box(102,0.7,56.1,58.3,0.16)
+  | mat("Terminal insulating body",color=recess(),roughness=0.58)
+inst(_center_bar,at=[(55,-22.55,0),(55,22.55,0)],group="PLC/Terminals",name="row_separator")
+_seat = round_box(4.35,3.9,56.1,56.7,0.37)
+  | mat("Brass screw seat",color=(0.54,0.49,0.37),metallic=0.65,roughness=0.40)
+_terminals = [(8.4+i*8.47, row,0) for row in [-25.05,-20.07,20.07,25.05] for i in range(12)]
+inst(_seat,at=_terminals,group="PLC/Terminals",name="seat")
+_screw = cyl(1.65,1.3,segs=16,z0=56.7)
+  | bevel(top_rim,0.22,segs=2)
+  | cut(box(2.4,0.43,0.70,at=(0,0,57.92)))
+  | cut(box(0.43,2.4,0.70,at=(0,0,57.92)))
+  | smooth(angle=29,weighted=true) | mat("Nickel plated screws",color=(0.78,0.79,0.80),metallic=0.68,roughness=0.32)
+inst(_screw,at=_terminals,group="PLC/Terminals",name="screw")
+
+# Returned edges screen the terminal channel when closed. The raised ribs stiffen the open cover.
+_cover = round_box(108.5,13.1,-1.1,1.1,0.85)
+  | bevel(top_rim,0.30,segs=2)
+  | add(round_box(106.3,1.33,-5.24,-0.87,0.40) | move(0,5.85,0))
+  | add(round_box(102,0.63,-1.65,-0.9,0.22),at=[(0,-2.7,0),(0,1.60,0)])
+  | smooth(angle=34,weighted=true) | mat("PLC graphite covers",color=graphite(),roughness=0.54)
+angle = 100 if lid_open else 0
+offset_y = 6.55*cos(angle*pi/180)
+offset_z = 6.55*sin(angle*pi/180)
+lid_axis_height = 63.83
+upper_terminal_cover = _cover | rot(angle,0,0) | move(55,16.4+offset_y,lid_axis_height+offset_z) | group("PLC/Covers")
+lower_terminal_cover = _cover | rot(0,0,180) | rot(-angle,0,0) | move(55,-16.4-offset_y,lid_axis_height+offset_z) | group("PLC/Covers")
+_cover_mark = extrude2d([(-1.7,-0.9),(1.7,-0.9),(0,1.3)],1.10,1.17)
+  | mat("Cover molded arrow",color=(0.22,0.235,0.25),roughness=0.68)
+upper_cover_mark = _cover_mark | rot(0,0,180) | rot(angle,0,0)
+  | move(55,16.4+offset_y,lid_axis_height+offset_z) | group("PLC/Covers")
+lower_cover_mark = _cover_mark | rot(-angle,0,0)
+  | move(55,-16.4-offset_y,lid_axis_height+offset_z) | group("PLC/Covers")
+_hinge = cyl(1.04,106.6,segs=16,axis=x)
+  | mat("PLC graphite covers",color=graphite(),roughness=0.51)
+inst(_hinge,at=[(55,16.4,62.88),(55,-16.4,62.88)],group="PLC/Covers",name="hinge")
+
+# Printed ink is baked onto the fascia. Indicator lenses retain a shallow beveled profile.
+_window = round_box(1.44,1.38,64.30,64.53,0.15) | bevel(top_rim,0.09,segs=1)
+  | mat("Unlit indicator lenses",color=(0.118,0.134,0.103),roughness=0.34)
+inst(_window,at=[(31.5,y,0) for y in [-5.9,-9.5,-13.1]]+[(x*3.12+57,y,0) for y in [-12,-5,3,10] for x in range(8)],group="PLC/Face",name="indicator")
+
+# Expansion card. The front connector and the outer side slots are real recesses.
+_card = round_box(card_width-.22,60,3,62,0.96) | bevel(bottom_rim,0.35,segs=2) | move(plc_width+(card_width+.22)/2,0,0)
+positioning_card = _card
+  | cut(round_box(11.10,42.8,56.85,67.35,0.88),at=(123,0,0))
+  | cut(box(4.0,2.0,18.7), at=[(130,y,25.0) for y in [-18,-12,-6,0,6,12,18]])
+  | smooth(angle=28,weighted=true) | mat("Printed positioning card",color=(0.205,0.221,0.231),roughness=0.58) | group("PositioningCard")
+connector_floor = round_box(10.05,42.05,56.85,57.65,0.52) | move(123,0,0)
+  | mat("Connector socket black",color=recess(),roughness=0.55) | group("PositioningCard/Connector")
+_socket_guide = round_box(0.75,41.1,57.65,60.52,0.25) | bevel(top_rim,0.18,segs=2)
+  | mat("Connector guide resin",color=(0.17,0.18,0.19),roughness=0.48)
+inst(_socket_guide,at=[(118.65,0,0),(127.35,0,0)],group="PositioningCard/Connector",name="socket_guide")
+_contact = round_box(1.54,0.85,57.65,59.15,0.18) | bevel(top_rim,0.19,segs=2)
+  | smooth(angle=29,weighted=true) | mat("Connector contacts",color=(0.72,0.72,0.69),metallic=0.74,roughness=0.33)
+inst(_contact,at=[(x,1.95*i-18.525,0) for x in [121.1,124.9] for i in range(20)],group="PositioningCard/Connector",name="pin")
+_latch = round_box(10.4,6.9,62,65,0.65) | bevel(top_rim,0.24,segs=2)
+  | mat("Connector socket black",color=recess(),roughness=0.55)
+inst(_latch,at=[(124,-24.7,0),(124,23.85,0)],scale=[(1,1,1),(1,0.79,1)],group="PositioningCard/Connector",name="latch")
+_latch_rib = round_box(9.25,0.46,0,0.31,0.12)
+  | mat("Positioning card black resin",color=(0.19,0.204,0.220),roughness=0.58)
+inst(_latch_rib,at=[(124,y,64.69) for y in [22.2,23.25,24.3,25.35,-22.9,-24.05,-25.2,-26.35]],group="PositioningCard/Connector",name="grip")

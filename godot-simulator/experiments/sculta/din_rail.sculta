@@ -1,0 +1,19 @@
+# Formed steel channel for the simulator's 35 mm DIN mounting rows.
+# Local X is the rail length; the transverse centre sits at Y=0.
+# FrameBlank uses the original 4.4 mm fastening holes and 3.6 mm web.
+units("mm")
+length = 500
+_formed = fillet2d([
+  (-17.5,4.8,0.28),(-12.6,4.8,0.34),(-11.5,0,0.32),(11.5,0,0.32),
+  (12.6,4.8,0.34),(17.5,4.8,0.28),(17.5,6.7,0.24),(10.95,6.7,0.38),
+  (9.4,3.6,0.43),(-9.4,3.6,0.43),(-10.95,6.7,0.38),(-17.5,6.7,0.24)
+],segs=3)
+_slot = extrude2d(fillet2d([(-6.5,-2.4,2.2),(6.5,-2.4,2.2),(6.5,2.4,2.2),(-6.5,2.4,2.2)],segs=5),-1,8)
+_centers = [30,length/2,length-30]
+_slots = [x for x in range(16,length-9,28) if abs(x-30)>10 and abs(x-length/2)>10 and abs(x-(length-30))>10]
+rail = extrude2d(_formed,0,length,plane="yz")
+  | cut(_slot,at=[(x,0,0) for x in _slots])
+  | cut(cyl(2.2,9,segs=16,z0=-1),at=[(x,0,0) for x in _centers])
+  | smooth(angle=29,weighted=true)
+  | mat("Satin DIN rail zinc-coated steel",color=(0.65,0.68,0.70),metallic=0.62,roughness=0.42)
+assert size_x(rail) == length

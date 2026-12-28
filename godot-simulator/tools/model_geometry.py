@@ -51,3 +51,37 @@ def cut(target, cutter):
     modifier.object = cutter
     bpy.ops.object.modifier_apply(modifier=modifier.name)
     bpy.data.objects.remove(cutter, do_unlink=True)
+
+
+def cable(name, points, diameter, mat):
+    curve = bpy.data.curves.new(name, type="CURVE")
+    curve.dimensions = "3D"
+    curve.resolution_u = 10
+    curve.bevel_resolution = 2
+    curve.bevel_depth = diameter / 2000
+    curve.use_fill_caps = True
+    spline = curve.splines.new("BEZIER")
+    spline.bezier_points.add(len(points) - 1)
+    for node, point in zip(spline.bezier_points, points):
+        node.co = xyz(*point)
+        node.handle_left_type = node.handle_right_type = "AUTO"
+    obj = bpy.data.objects.new(name, curve)
+    bpy.context.collection.objects.link(obj)
+    obj.data.materials.append(mat)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.ops.object.convert(target="MESH")
+
+
+def group(name, build, *args):
+    previous = set(bpy.context.scene.objects)
+    build(*args)
+    objects = sorted(set(bpy.context.scene.objects) - previous, key=lambda item: item.name)
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objects:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    if len(objects) > 1:
+        bpy.ops.object.join()
+    bpy.context.object.name = name

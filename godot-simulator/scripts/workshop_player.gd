@@ -20,7 +20,7 @@ func _ready() -> void:
 			var event := InputEventKey.new()
 			event.physical_keycode = MOVEMENT[action]
 			InputMap.action_add_event(action, event)
-	collision_mask = 3
+	collision_mask = 3 | TaskWorkshopRoom.WALK_BOUNDARY_LAYER
 	collision_layer = 4
 	capsule.radius = RADIUS
 	capsule.height = STANDING

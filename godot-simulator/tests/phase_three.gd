@@ -13,7 +13,7 @@ func _run() -> void:
 	app = load("res://scenes/workshop.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
-	_key(KEY_6)
+	_key(KEY_6, true)
 	var preserved := {"schema": 1, "inserted": ["TB.1.t", "R1.13"],
 		"tightened": ["TB.1.t", "R1.13"], "bend": [0.0, 0.035]}
 	_check(app.bench.state.restore(preserved), "Known wiring fixture loaded")
@@ -32,12 +32,16 @@ func _run() -> void:
 		_check(entry.ports.size() == entry.terminal_housing.get_child_count(), "%s has one pick shape per terminal" % id)
 		_check(entry.anchor.position.y > 0, "%s is mounted above the panel plane" % id)
 	_check(port_total == 360, "345 original points and 15 servo points")
+	_check_plc_assembly()
+	_check_channels()
 	await _settle()
 	await _capture("panel")
 	for id in catalog.entries:
 		for key in catalog.entries[id].ports:
 			var hit := _ray_from_above(id, key)
 			_check(hit.get("device") == id and hit.get("pin") == key, "Catalog port ray selects %s.%s: %s" % [id, key, hit])
+	for id in ["MCB", "SMPS", "PLC", "SV"]:
+		_check_front_access(id)
 
 	var probes := [
 		["MCB", "T2"], ["FS2", "B2"], ["SMPS", "V1"], ["PLC", "RX"],
@@ -81,6 +85,21 @@ func _run() -> void:
 	for i in range(3):
 		_key(KEY_T)
 	catalog.select_device("PLC", true)
+	catalog.plc_cover_button.pressed.emit()
+	await _settle()
+	var covered_pin := _ray_from_above("PLC", "P01")
+	_check(not catalog.plc_covers_open and covered_pin.get("device") == "PLC" and covered_pin.get("pin") == "",
+		"Closed terminal covers intercept a click before it reaches a screw")
+	_key(KEY_2)
+	await _capture("plc-closed")
+	catalog.plc_cover_button.pressed.emit()
+	catalog.plc_flap_button.pressed.emit()
+	await _settle()
+	_check(catalog.plc_covers_open and catalog.plc_flap_open and _ray_from_above("PLC", "P01").get("pin") == "P01",
+		"The communications flap opens independently and opened terminal covers expose the screw rows")
+	_key(KEY_1)
+	await _capture("plc-open")
+	catalog.plc_flap_button.pressed.emit()
 	catalog.select_pin("P2E")
 	_key(KEY_1)
 	await _capture("plc")
@@ -105,6 +124,68 @@ func _run() -> void:
 	print("Stage Three: ", "FAILED" if failed else "PASS")
 	quit(1 if failed else 0)
 
+func _check_plc_assembly() -> void:
+	catalog.set_plc_covers(false)
+	var footprint := AABB()
+	for id in ["PLC", "POS"]:
+		var anchor: Node3D = catalog.entries[id].anchor
+		for node in anchor.find_children("*", "MeshInstance3D", true, false):
+			var mesh := node as MeshInstance3D
+			var current := catalog.plate.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+			footprint = current if footprint == AABB() else footprint.merge(current)
+	_check(footprint.size.distance_to(Vector3(.130, .065, .060)) < .00025,
+		"Closed PLC and positioning card match the measured width, height and depth: %s" % footprint.size)
+	var left: Node3D = catalog.entries.PLC.anchor
+	var right: Node3D = catalog.entries.POS.anchor
+	_check((right.position - left.position).distance_to(Vector3(.110, 0, 0)) < .00001,
+		"The position card meets the PLC on the right without a gap")
+	catalog.set_plc_covers(true)
+
+func _check_channels() -> void:
+	for index in range(6, 9):
+		var frame: MeshInstance3D = catalog.panel_model.get_node("Frame_%d" % index)
+		var rect: Rect2 = catalog.work.frame_rects[index]
+		var bounds := frame.transform * frame.get_aabb()
+		var target := Vector3(rect.position.x, 0.0, rect.position.y) * .001
+		_check(bounds.position.distance_to(target) < .0001, "DIN rail %d starts at its placement datum" % index)
+		_check(bounds.size.distance_to(Vector3(rect.size.x * .001, .0067, .035)) < .0001, "DIN rail %d keeps its mounting envelope" % index)
+		_check(not _channel_web_at(frame.mesh, 30), "DIN rail %d has an open fabrication hole at 30 mm" % index)
+		_check(not _channel_web_at(frame.mesh, 16) and _channel_web_at(frame.mesh, 25),
+			"DIN rail %d has a real punched slot surrounded by steel" % index)
+
+func _channel_web_at(mesh: Mesh, x_mm: float) -> bool:
+	var from := Vector3(x_mm, 12, 0)
+	var to := Vector3(x_mm, -1, 0)
+	var triangles := mesh.get_faces()
+	for i in range(0, triangles.size(), 3):
+		var a := triangles[i] * 1000.0
+		var b := triangles[i + 1] * 1000.0
+		var c := triangles[i + 2] * 1000.0
+		if Geometry3D.segment_intersects_triangle(from, to, a, b, c) != null:
+			return true
+	return false
+
+func _check_front_access(id: String) -> void:
+	var entry: Dictionary = catalog.entries[id]
+	var anchor: Node3D = entry.anchor
+	var triangles := PackedVector3Array()
+	for node in anchor.find_children("*", "MeshInstance3D", true, false):
+		var geometry := node as MeshInstance3D
+		var to_device := anchor.global_transform.affine_inverse() * geometry.global_transform
+		for vertex in geometry.mesh.get_faces():
+			triangles.append(to_device * vertex)
+	_check(not triangles.is_empty(), "%s model has visible triangles" % id)
+	for key in entry.ports:
+		var mm: Array = entry.ports[key].contact_mm
+		var contact := Vector3(mm[0], mm[1], mm[2]) * 0.001
+		# Leave room for the screw well rim or the face around a lever-type inlet.
+		var from := contact + Vector3.UP * 0.025
+		var to := contact + Vector3.UP * 0.0014
+		for i in range(0, triangles.size(), 3):
+			if Geometry3D.segment_intersects_triangle(from, to, triangles[i], triangles[i + 1], triangles[i + 2]) != null:
+				_check(false, "%s.%s has a mesh blocking access from the front" % [id, key])
+				break
+
 func _ray_from_above(id: String, key: String) -> Dictionary:
 	catalog.camera.target = catalog.to_local(catalog.contact_global(id, key))
 	catalog.camera.pitch = PI / 2.0
@@ -126,9 +207,10 @@ func _pick_top(id: String, key: String) -> void:
 	released.pressed = false
 	root.push_input(released, true)
 
-func _key(code: Key) -> void:
+func _key(code: Key, alt := false) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = code
+	event.alt_pressed = alt
 	event.pressed = true
 	root.push_input(event, true)
 	var released := event.duplicate() as InputEventKey

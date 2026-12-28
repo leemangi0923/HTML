@@ -1,6 +1,8 @@
 class_name TaskWorkshopCarry
 extends Node3D
 
+signal part_changed
+
 var room: TaskWorkshopRoom
 var held: StaticBody3D
 var original_transform: Transform3D
@@ -25,12 +27,13 @@ func ray_hit(camera: Camera3D, pixel: Vector2, reach: float) -> Dictionary:
 	return room.get_world_3d().direct_space_state.intersect_ray(query)
 
 func pick(hit: Dictionary) -> bool:
-	if held != null or hit.is_empty() or not hit.collider.has_meta("part_title"):
+	if held != null or hit.is_empty() or not hit.collider.has_meta("part_title") or hit.collider.get_meta("fixture_lock", false):
 		return false
 	held = hit.collider
 	original_transform = held.global_transform
 	held.collision_layer = 0
 	held.hide()
+	part_changed.emit()
 	(ghost.mesh as BoxMesh).size = held.get_meta("part_size")
 	return true
 
@@ -67,13 +70,14 @@ func cancel() -> bool:
 	return true
 
 func undo_drop() -> bool:
-	if held != null or last_part == null:
+	if held != null or last_part == null or last_part.get_meta("fixture_lock", false):
 		return false
 	var size: Vector3 = last_part.get_meta("part_size")
 	if _blocked(last_drop_origin.origin, size, [last_part.get_rid()]):
 		return false
 	last_part.global_transform = last_drop_origin
 	last_part = null
+	part_changed.emit()
 	return true
 
 func _release(placement: Transform3D) -> void:
@@ -82,6 +86,7 @@ func _release(placement: Transform3D) -> void:
 	held.show()
 	held = null
 	ghost.hide()
+	part_changed.emit()
 
 func _destination(hit: Dictionary) -> Dictionary:
 	if hit.is_empty() or hit.normal.y < 0.8 or not hit.collider.has_meta("surface_id"):

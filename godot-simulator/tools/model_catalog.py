@@ -8,7 +8,7 @@ import bpy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from model_geometry import box, cylinder, cut, material
+from model_geometry import box, cable, cylinder, cut, group, material, xyz
 
 DATA = json.loads((ROOT / "data/device_catalog.json").read_text())
 OUT = ROOT / "assets/catalog"
@@ -37,6 +37,9 @@ def export(key):
     # Bundle static geometry with shared materials, and keep each model instantiable.
     groups = {}
     for obj in bpy.context.scene.objects:
+        if obj.name.startswith(("Frame_", "Cover_", "Fuse_", "Insert", "Rocker", "DrillBlank_", "CordPlug", "PlcCover", "PlcFlap",
+                                "FrameBlank_", "SheetBlank_", "Junction_", "FrameBolt_")):
+            continue
         groups.setdefault(obj.data.materials[0].name, []).append(obj)
     for mat_name, objects in groups.items():
         bpy.ops.object.select_all(action="DESELECT")
@@ -55,6 +58,23 @@ def screw(x, y, z, radius):
 
 def label_plate(x, y, z, w, d, mat=LABEL):
     box((x, y, z), (w, 0.42, d), mat, 0.18, segments=1)
+
+def face_text(value, x, y, z, size, mat=LABEL):
+    """Print a short front-face marking on the model's +Y plane."""
+    curve = bpy.data.curves.new(value, "FONT")
+    curve.body = value
+    curve.size = size / 1000
+    curve.align_x = "CENTER"
+    curve.align_y = "CENTER"
+    curve.resolution_u = 3
+    curve.materials.append(mat)
+    text = bpy.data.objects.new(value, curve)
+    bpy.context.collection.objects.link(text)
+    text.location = xyz(x, y, z)
+    bpy.ops.object.select_all(action="DESELECT")
+    text.select_set(True)
+    bpy.context.view_layer.objects.active = text
+    bpy.ops.object.convert(target="MESH")
 
 def screw_cell(port, dimensions, sleeve=None):
     """Return the visible sample geometry around the JSON contact and cable opening."""
@@ -97,67 +117,214 @@ def vented_shell(w, d, h, body_mat, vent_count, start_z, pitch):
 
 def mcb(profile, w, d):
     electrical_base(w, d, 6)
-    case_from_data(profile, IVORY)
-    box((w / 2, 16, d / 2), (w, 23, 68), IVORY, 1.15)
-    for x in (8.8, 26.4):
-        box((x, 47, 34), (13.4, 24, 30), GRAPHITE, 1)
-        box((x, 60, 36), (9.4, 6.2, 15), BLACK, 0.76)
-    box((w / 2, 65, 36), (26.4, 4.8, 7.7), GRAPHITE, 1.05)
-    label_plate(w/2, 61.3, 59, w - 4, 6, RED)
-    label_plate(w/2, 61.3, 20, w - 4, 6)
+    box((w / 2, 16.5, d / 2), (w, 22.5, d - 1), IVORY, 1.25, segments=2)
+    box((w / 2, 32, d / 2), (w - .4, 6, 59), IVORY, .9, segments=2)
+    front = case_from_data(profile, IVORY)
+    for x in (10.45, 24.75):
+        cut(front, box((x, 61, 40.7), (10, 8, 23.4), DARK, 1.2, segments=2))
+        box((x, 57.6, 40.7), (9.3, 1.0, 22.6), DARK, .45)
+    group("Rocker", mcb_rocker, w)
+
+    for port in profile["ports"]:
+        x, y, z = port["contact_mm"]
+        well = box((x, y -.55, z), (16.8, 2.2, 11.2), IVORY, .7, segments=2)
+        cut(well, cylinder((x, y -.55, z), 4.65, 4.4, DARK, sides=24))
+
+    # Shallow molded seams and small circular marks on the case sides.
+    for edge in (0.0, w):
+        cut(front, box((edge, 43.7, 41), (1.1, 1, 37), DARK, .30, segments=1))
+        for z in (22.5, 59.5):
+            cut(front, box((edge, 46.8, z), (1.1, 7.0, 1.0), DARK, .3, segments=1))
+        for z in (17.5, 64.5):
+            cut(front, cylinder((edge, 53.6, z), 1.32, .98, DARK, "x", sides=16))
+
+    label_plate(w / 2, 61.1, 15.75, w - 3, .75, RED)
+    label_plate(18.0, 61.12, 19.8, 6.3, 4.5, RED)
+    face_text("LS", 18.0, 61.36, 19.85, 3.8)
+    face_text("BK63H", 7.1, 61.06, 19.8, 3.0, DARK)
+    face_text("C6", 5.2, 61.06, 24.4, 2.7, DARK)
+    face_text("LS ELECTRIC", 12.0, 61.06, 58.2, 2.3, GRAPHITE)
+    face_text("O", 29.4, 61.06, 58.1, 3.0, DARK)
+
+def mcb_rocker(w):
+    for x in (10.45, 24.75):
+        rocker = box((x, 60, 41), (8.1, 4.9, 20.4), BLACK, .85, segments=2)
+        for z in (34.5, 38, 41.5, 45, 48.5):
+            cut(rocker, box((x, 62.35, z), (7.4, .72, .46), DARK, .15, segments=1))
+    link = material("BK63H linked rocker handle", (.22, .26, .22), .51)
+    box((w / 2, 64.1, 50), (25.9, 5.9, 6.4), link, 1.2, segments=2)
 
 def fuse(profile, w, d):
     electrical_base(w, d, 5)
     case_from_data(profile, GRAPHITE)
-    for x in (9, 27):
+    for index, x in enumerate((9, 27)):
         box((x, 18.6, 40), (15, 25, 58), BLACK, 0.85)
-        cylinder((x, 35.8, 39), 4.2, 30, GLASS, "z", .25)
-        for z in (25.5, 52.5):
-            cylinder((x, 35.8, z), 4.6, 4.7, STEEL, "z", .32)
-        box((x, 35.8, 39), (0.7, .7, 24), COPPER, .12)
-        box((x, 40.0, 61), (12.2, 6.5, 8), IVORY, .54)
+        group(f"Fuse_{index}", fuse_insert, x)
+
+def fuse_insert(x):
+    cylinder((x, 35.8, 39), 4.2, 30, GLASS, "z", .25)
+    for z in (25.5, 52.5):
+        cylinder((x, 35.8, z), 4.6, 4.7, STEEL, "z", .32)
+    box((x, 35.8, 39), (0.7, .7, 24), COPPER, .12)
+    box((x, 40.0, 61), (12.2, 6.5, 8), IVORY, .54)
+
+def smps_shield(w, hinge_z, inward):
+    # Fold the cover back toward the nameplate so both the screw and inlet stay exposed.
+    hinge_height = 42.85
+    pitch = math.radians(80)
+    for along, depth, mat in ((5.9, 11.8, GLASS), (11.55, 0.5, STEEL)):
+        y = hinge_height + along * math.sin(pitch)
+        z = hinge_z + inward * along * math.cos(pitch)
+        cover = box((w / 2, y, z), (43.5, 0.78, depth), mat, 0.3, segments=1)
+        cover.rotation_euler.x = -inward * pitch
+    for x in (5.6, w - 5.6):
+        box((x, 39.6, hinge_z), (4.6, 5.6, 3.9), GRAPHITE, 0.45)
+        cylinder((x, hinge_height, hinge_z), 1.42, 4.5, GLASS, "x", 0.22, sides=16)
 
 def smps(profile, w, d):
+    housing = material("SPB pale molded casing", (0.59, 0.62, 0.55), 0.52)
+    nameplate = material("SPB dark green-gray print", (0.038, 0.060, 0.047), 0.54)
     electrical_base(w, d, 6)
-    vented_shell(w, 65, 49, IVORY, 12, 10, 4.1).location.y -= 0.015
-    # Side slot backing was created with the shell; move those pieces with it.
-    for obj in bpy.context.scene.objects:
-        if obj.type == "MESH" and obj.data.materials[0] == DARK:
-            obj.location.y -= 0.015
-    case_from_data(profile, GRAPHITE)
-    label_plate(w / 2, 59.7, 47, 37, 46, GRAPHITE)
-    label_plate(w / 2, 60.2, 35, 31, 9)
-    cylinder((13, 60.2, 57), 1.85, 1.2, GREEN, bevel=0.15)
-    cylinder((34, 60.2, 57), 2.5, 1.35, BLACK, bevel=0.15)
+
+    # A thin molded side shell with three bands of open, recessed ventilation slots.
+    shell = box((w / 2, 23, d / 2), (w, 34, d), housing, 1.2, segments=2)
+    cut(shell, box((w / 2, 23, d / 2), (w - 3.5, 36, d - 3.5), DARK, 0.7))
+    for start, count in ((5.6, 4), (28.4, 12), (80.2, 4)):
+        for i in range(count):
+            z = start + 2.9 * i
+            cut(shell, box((w / 2, 22.8, z), (w + 2, 19.6, 1.2), DARK, 0.37, segments=1))
+    for port in profile["ports"]:
+        x, y, z = port["mouth_mm"]
+        cut(shell, cylinder((x, y, z), 1.61, 5.0, DARK, "z", sides=16))
+    box((w / 2, 23, d / 2), (w - 6.2, 30, d - 6.5), DARK, 0.8, segments=2)
+    case_from_data(profile, housing)
+
+    for bank in (6.5, d - 6.5):
+        box((w / 2, 33.4, bank), (45.2, 4.3, 12.7), GRAPHITE, 0.6)
+    for port in profile["ports"]:
+        x, y, z = port["contact_mm"]
+        plate = box((x, y + 0.97, z), (8.1, 0.35, 8.8), BRASS, 0.16, segments=1)
+        cut(plate, cylinder((x, y + 0.97, z), 3.17, 2.5, DARK, sides=16))
+
+    label_plate(w / 2, 59.20, 47.4, 43.0, 61.2, nameplate)
+    for port in profile["ports"]:
+        x, _, z = port["contact_mm"]
+        face_text(port["mark"], x, 59.44, 19.7 if z < d / 2 else 76.0, 2.7)
+    face_text("OUTPUT 24VDC", w / 2, 59.44, 24.2, 2.4)
+    for z, label, lens in ((31.0, "DC ON", GREEN), (37.3, "DC LOW", GRAPHITE)):
+        cylinder((10.5, 59.47, z), 1.8, 1.15, lens, bevel=0.16, sides=16)
+        face_text(label, 20.0, 59.44, z, 2.2)
+    cylinder((36.8, 59.61, 33.7), 3.75, 1.0, LABEL, bevel=0.15, sides=24)
+    cylinder((36.8, 60.03, 33.7), 2.9, 1.1, BLACK, bevel=0.13, sides=24)
+    box((36.8, 60.62, 33.7), (0.62, 0.19, 4.4), LABEL, 0.05, segments=1).rotation_euler.z = -0.38
+    face_text("V.ADJ", 36.8, 59.44, 40.1, 2.2)
+    face_text("AUTONICS", 34.8, 59.44, 47.0, 2.45, AMBER)
+    face_text("SPB-120-24", w / 2, 59.44, 53.5, 4.1)
+    face_text("POWER SUPPLY", w / 2, 59.44, 59.3, 2.65)
+    face_text("INPUT 100-240VAC", w / 2, 59.44, 68.8, 2.35)
+
+    smps_shield(w, 12.35, 1)
+    smps_shield(w, d - 12.35, -1)
 
 def plc(profile, w, d):
+    slate = material("PLC charcoal housing", (.095, .111, .128), .61)
+    fascia = material("PLC silver-gray face", (.51, .56, .59), .45)
+    lid = material("PLC graphite cover", (.135, .153, .172), .53)
     electrical_base(w, d, 6)
-    case_from_data(profile, GRAPHITE)
-    box((w / 2, 16, d / 2), (w, 20, d - 2), IVORY, 1.15)
-    box((w / 2, 39, 48), (w - 2, 9, 46), GRAPHITE, 0.95)
-    box((53, 44, 46), (74, 1.05, 27), LABEL, .41)
-    box((106, 46.75, 46), (18, 3, 22), BLACK, .54)
-    for i in range(16):
-        col = i % 8
-        row = i // 8
-        cylinder((24 + col * 6, 46.0, 39 + row * 7), 1.15, 1.0,
-                 GREEN if i in (0, 9) else GRAPHITE, bevel=0.12, sides=12)
-    for z in (27, 34, 61, 68):
-        for x in (1.1, w - 1.1):
-            box((x, 18, z), (2.0, 3.5, 3.7), DARK, .28)
+    shell = box((w / 2, 27.5, d / 2), (w, 43, d), slate, 0.8, segments=2)
+    for z in (0, d):
+        for x, width in ((14, 22), (42, 29), (71, 24), (94, 15)):
+            for y in (15, 20, 25, 30, 35):
+                cut(shell, box((x, y, z), (width, 2.6, 4), DARK, .32, segments=1))
+        for x in (14, 42, 71, 94):
+            box((x, 25, 3.5 if z == 0 else d - 3.5), (14, 25, .35), DARK)
+    box((w / 2, 2.0, 30), (24, 3, 15), fascia, .5)
+    for x in (1.8, w - 1.8):
+        box((x, 55.4, 30), (3.6, 13, d), fascia, .42, segments=2)
+    for z in (7.4, 52.6):
+        box((w / 2, 49.2, z), (w - 7.2, 10, 13.9), BLACK, .18)
+    frame = box((w / 2, 56.4, d / 2), (w - 1.2, 16.2, 32.0), fascia, .40, segments=2)
+    cut(frame, box((13.7, 64.8, 29.7), (24, 18, 28), DARK, .45, segments=2))
+    # Communications bay behind the small left access flap.
+    box((13.7, 56.15, 29.7), (23.3, .6, 27.5), slate, .25)
+    usb = box((9, 58.0, 24.5), (7.7, 3, 4.4), STEEL, .45)
+    cut(usb, box((9, 59.6, 24.5), (5.8, 2.2, 2.8), DARK, .23))
+    for x in (7.1, 8.05, 9, 9.95, 10.9):
+        box((x, 58.9, 24.6), (.43, .15, 1.9), BRASS)
+    socket = cylinder((17.5, 58.8, 33.1), 5.4, 3.8, BLACK, bevel=.29)
+    cut(socket, cylinder((17.5, 60.5, 33.1), 4.25, 3.2, DARK))
+    for x, z in ((15.6, 31.4), (17.5, 31.2), (19.4, 31.4), (16.2, 34.5), (18.8, 34.5)):
+        cylinder((x, 59.2, z), .41, .9, STEEL, sides=10)
+    box((8.8, 57.4, 34.7), (5, 1.7, 2.0), RED, .32)
+    group("PlcFlap", plc_flap, fascia)
+    for outer in (True, False):
+        group("PlcCoverTop" if outer else "PlcCoverBottom", plc_terminal_cover, w, d, outer, lid, slate)
+    face_text("LS", 30.3, 64.54, 20.2, 4.4, slate)
+    box((32.7, 64.54, 25.3), (12.8, .12, 4.1), RED, .09, segments=1)
+    face_text("XGB", 32.7, 64.65, 25.35, 3.1)
+    face_text("XBC-DN32H", 37.3, 64.55, 29.45, 3.25, slate)
+    for z, caption in ((33.8, "PWR"), (37.5, "RUN"), (41.2, "ERR")):
+        box((29.1, 64.53, z), (1.8, .10, 1.8), BLACK, .06)
+        face_text(caption, 33.7, 64.55, z, 2.45, slate)
+    for z, first in ((20, 0), (26.4, 8), (35.2, 32), (41.6, 40)):
+        for col in range(8):
+            x = 48 + col * 3.7
+            box((x, 64.54, z), (1.55, .09, 1.55), BLACK, .06)
+            face_text(f"{first + col:02X}", x, 64.55, z + 2.1, 1.75, slate)
+    face_text("IN", 79.5, 64.55, 23.2, 2.6, slate)
+    face_text("OUT", 81, 64.55, 38.5, 2.6, slate)
+
+def plc_terminal_cover(w, d, outer, lid, slate):
+    z = 6.9 if outer else d - 6.9
+    edge = 0 if outer else d
+    box((w / 2, 63.6, z), (w - .6, 2.8, 13.8), lid, .50, segments=2)
+    for x in (3, w - 3):
+        box((x, 61.5, z), (1.8, 4.3, 12.5), lid, .23)
+    for offset in (3.6, 9.4):
+        box((w / 2, 61.8, edge + (offset if outer else -offset)), (w - 10, .8, .85), slate, .16)
+    face_text("▼" if outer else "▲", w / 2, 65, z, 3.1, slate)
+
+def plc_flap(fascia):
+    box((13.7, 63.8, 29.7), (23.6, 1.4, 27.5), fascia, .4)
+    box((24.2, 64.5, 29.7), (.45, .15, 20), GRAPHITE, .06)
+    for z in (18.9, 40.5):
+        box((22.6, 64.52, z), (4.1, .18, .55), GRAPHITE, .09)
+    face_text("> OPEN", 11.3, 64.56, 30, 2.55, GRAPHITE)
 
 def pos(profile, w, d):
-    electrical_base(w, d, 6)
-    case_from_data(profile, IVORY)
-    label_plate(w / 2, 45.2, 38, 17.4, 18, GRAPHITE)
-    for z in (33, 38, 43):
-        cylinder((w / 2, 45.8, z), 1.28, 0.92, BLUE, bevel=0.13)
-    for z in range(20, 83, 5):
-        box((w - 0.15, 22, z), (0.35, 8, 1.9), DARK, 0.1)
+    casing = material("Positioning card charcoal shell", (.080, .095, .108), .61)
+    connector = material("Positioning card deep connector", (.024, .030, .035), .50)
+    body = box((w / 2, 31, d / 2), (w, 62, d), casing, .56, segments=2)
+    cut(body, box((13.1, 61.2, 30), (11.2, 9.1, 43), DARK, .55, segments=2))
+    for z in range(13, 42, 4):
+        cut(body, box((w, 32, z), (3.5, 19, 2.25), DARK, .30, segments=1))
+        box((w - 2, 32, z), (.25, 18.3, 1.8), DARK)
+    box((13.1, 56.85, 30), (10.4, 1.3, 42.2), connector, .36)
+    for x in (8.8, 17.4):
+        box((x, 60.5, 30), (1.15, 5.4, 42), connector, .22)
+    for index in range(20):
+        z = 11.0 + index * 2
+        for x in (11.2, 14.75):
+            box((x, 58.5, z), (1.9, 1.7, .47), STEEL, .13, segments=1)
+    for z in (3.8, d - 3.8):
+        box((13.5, 62.5, z), (12.7, 5, 7.2), connector, .46, segments=2)
+        for offset in (-1.8, -.6, .6, 1.8):
+            box((13.5, 64.82, z + offset), (10.6, .36, .45), casing, .09)
+    face_text("XBF-PD02A", 9.1, 62.03, 7.2, 2.25)
+    for z, caption in ((12.5, "RUN"), (16.2, "X"), (19.9, "Y")):
+        box((2.2, 62.20, z), (1.12, .37, 1.15), GRAPHITE, .09)
+        face_text(caption, 4.8, 62.03, z, 1.45)
+    box((19.85, 25, 14), (.28, 21, 16.5), LABEL, .20)
+    for y, length in ((20, 9), (22.3, 11), (26, 7.7), (31, 12)):
+        box((20, y, 14), (.035, .24, length), GRAPHITE)
+    box((w / 2, 1.25, 30), (14, 2.5, 12), GRAPHITE, .45)
 
 def relay(profile, w, d):
     electrical_base(w, d, 6)
     box((w / 2, 13.6, 37.5), (26, 9.0, 40), BLACK, 1.0)
+    group("Insert", relay_insert, profile, w)
+
+def relay_insert(profile, w):
     for x in (6, 12.4, 18.6, 25):
         box((x, 22.4, 24.5), (2.5, 10, 2.1), BRASS, .20)
         box((x, 27.5, 28.6), (2.5, .75, 7.5), BRASS, .14)
@@ -172,6 +339,10 @@ def relay(profile, w, d):
 
 def timer(profile, w, d):
     electrical_base(w, d, 7)
+    box((w / 2, 11, d / 2), (30, 8, 43), GRAPHITE, .8)
+    group("Insert", timer_insert, profile, w, d)
+
+def timer_insert(profile, w, d):
     case_from_data(profile, BLACK)
     box((w / 2, 40.2, d / 2), (30, 7, 43), IVORY, 1.05)
     cylinder((w / 2, 45, 37.2), 11.5, 3.0, GRAPHITE, bevel=.41)
@@ -202,23 +373,85 @@ def tb(profile, w, d):
         box((x, 7.5, 21), (7.6, 14.7, 10.0), GRAPHITE, .31, segments=1)
     box((w - 3.6, 9.5, 21), (1.05, 17, 40.3), BLACK, .23)
 
-def servo(profile, w, d):
+def servo_shell(w, d, housing):
     electrical_base(w, d, 5)
-    vented_shell(w, d, 42.5, GRAPHITE, 22, 13.5, 5.8)
-    case_from_data(profile, BLACK)
-    box((17.0, 50.1, 94.5), (7.8, 5.6, 130.5), BLACK, .31)
-    box((14, 52, 22), (23, 8, 25), BLACK, .65)
-    label_plate(14, 56.25, 19, 18, 10, BLUE)
-    for x in (8, 13, 18):
-        cylinder((x, 56.5, 29), 1.4, 1.0, RED, bevel=.10)
-    for z in (43, 70, 67 + 25, 116):
-        if z in (70, 92):
-            length = 12
-        else:
-            length = 8
-        shell = box((39, 62, z), (17.3, 4.4, length), STEEL, .71)
-        cut(shell, box((39, 63.5, z), (11.8, 3.7, length - 2.6), DARK, .48))
-    label_plate(37, 61.3, 135, 16, 14)
+    shell = box((w / 2, 26.9, d / 2), (w, 43.8, d), housing, 1.05)
+    for start, count in ((8, 6), (43, 4), (114, 7)):
+        for z in range(start, start + count * 5, 5):
+            cut(shell, box((w / 2, 27.0, z), (w + 2, 32, 1.8), DARK, .33, segments=1))
+            box((w / 2, 27.0, z), (w - 4.4, 31.6, 1.72), DARK, .24, segments=1)
+    # The photographed left side has a cream rating label between the vent banks.
+    box((0, 27.0, 85.0), (.48, 30, 40), LABEL, .18, segments=1)
+    box((-.25, 27.0, 67.1), (.12, 29, 2.4), RED, .07, segments=1)
+    for z in range(72, 101, 4):
+        box((-.25, 27.0, z), (.13, 23.0, .32), GRAPHITE)
+    for x in range(5, 46, 5):
+        cut(shell, box((x, 28, .8), (2.0, 28, 3.0), DARK, .3, segments=1))
+        box((x, 28, 2.08), (1.8, 27.7, .28), DARK)
+    for x in range(4, 38, 3):
+        box((x, 49.5, 156.8), (1.12, 3.8, 5.1), STEEL, .22, segments=1)
+
+
+def servo_socket(panel, x, z, size, opening, rim, mark, surface_y=61.0, mark_x=44.0):
+    width, length = size
+    open_width, open_length = opening
+    shell = box((x, surface_y + .35, z), (width, 2.2, length), rim, .55, segments=2)
+    cut(shell, box((x, surface_y + .75, z), (open_width, 3.2, open_length), DARK, .45, segments=2))
+    cut(panel, box((x, surface_y, z), (open_width, 3.9, open_length), DARK, .42, segments=2))
+    box((x, surface_y - 1.55, z), (open_width - .1, .2, open_length - .12), DARK)
+    face_text(mark, mark_x, surface_y + .05, z, 1.48)
+
+
+def servo(profile, w, d):
+    housing = material("L7S slate housing", (.116, .159, .18), .51)
+    window = material("L7S unlit display", (.008, .013, .015), .25)
+    servo_shell(w, d, housing)
+    face = case_from_data(profile, housing)
+    cut(face, box((w - 10.5, 60, 21.0), (25, 8.4, 40), DARK))
+    panel = box((25, 57.2, 15.8), (48, 8.8, 30.2), BLACK, .84)
+    cut(panel, box((25.2, 62.0, 16.5), (34.3, 3.5, 12.6), DARK, .34, segments=2))
+    label_plate(25.2, 60.65, 16.5, 34.1, 12.4, window)
+    face_text("LS", 7.1, 61.65, 7.0, 3.8)
+    face_text("L7S", 42.2, 61.65, 6.6, 2.55)
+    face_text("OPEN", 39.5, 61.65, 27.5, 1.39)
+    screw(25.0, 62.1, 5.4, 2.2)
+
+    status = box((25, 52.5, 35.7), (48.2, 7.8, 9.6), housing, .45)
+    cylinder((8.1, 56.42, 34.6), 1.57, .45, STEEL, bevel=.08, sides=14)
+    cylinder((8.1, 56.69, 34.6), 1.19, .46, DARK, bevel=.14, sides=14)
+    face_text("CHARGE", 8.0, 56.44, 37.5, 1.46)
+    for x in (20.3, 27.4):
+        for side in (-1, 1):
+            stroke = box((x + side * 1.11, 56.50, 34.95), (.22, .17, 4.5), LABEL)
+            stroke.rotation_euler.z = side * .50
+        box((x, 56.50, 37.0), (4.1, .17, .22), LABEL)
+        face_text("!", x, 56.61, 35.55, 1.78)
+    servo_socket(status, 41.7, 36.9, (5.0, 6.5), (2.7, 4.45), STEEL, "USB", 56.4, 46.7)
+
+    # Continuous connector beds surround the separate, data-driven wire cells.
+    for z, length in ((78.05, 75.1), (140, 24.0)):
+        box((14.35, 50.25, z), (16.2, 5.7, length), BLACK, .57, segments=2)
+        for x in (6.65, 21.98):
+            box((x, 53.9, z), (.74, 2.2, length - .8), GRAPHITE, .22, segments=1)
+        for dz in (-length / 2 + 1.9, length / 2 - 1.9):
+            screw(14.35, 53.85, z + dz, .96)
+    label_plate(13.9, 53.3, 122.4, 18.6, 7.8, GRAPHITE)
+
+    for z, mark in ((49.5, "CN4"), (62.5, "CN3")):
+        servo_socket(face, 33.6, z, (12.4, 11.0), (9.8, 8.3), GRAPHITE, mark)
+        for pin in range(8):
+            box((29.45 + pin * 1.18, 59.8, z - 2.45), (.33, .24, 2.3), BRASS, .08, segments=1)
+        box((33.6, 60.0, z + 3.05), (3.8, .8, 1.74), BLACK, .21, segments=1)
+    for z, length, rows, mark in ((90, 39.5, 14, "CN1"), (131, 25.6, 8, "CN2")):
+        socket_length = length - 10.3
+        servo_socket(face, 33.7, z, (13.25, length), (8.1, socket_length), STEEL, mark)
+        for end in (-1, 1):
+            screw(33.7, 62.68, z + end * (length / 2 - 2.6), 1.45)
+        for pin in range(rows):
+            along = z - socket_length / 2 + 1.0 + pin * ((socket_length - 2.5) / (rows - 1))
+            for x in (31.9, 35.4):
+                cylinder((x, 59.8, along), .29, .43, BRASS, sides=8)
+    screw(25.0, 53.05, 154.4, 2.2)
 
 def panel():
     width, depth = DATA["panel_mm"]
@@ -226,28 +459,88 @@ def panel():
     for x in (12, width - 12):
         for z in (12, depth - 12):
             cut(sheet, cylinder((x, -1.6, z), 4.3, 7.0, DARK, sides=20))
-    for frame in DATA["frames"]:
-        x, z, w, d = (frame[key] for key in ("x", "y", "w", "h"))
-        cx, cz = x + w / 2, z + d / 2
+    for index, (x, z) in enumerate(((640, 66), (640, 214))):
+        cut(sheet, cylinder((x, -1.6, z), 2.4, 7.0, DARK, sides=20))
+        blank = cylinder((x, -1.6, z), 2.43, 3.2, PLATE, sides=20)
+        blank.name = f"DrillBlank_{index}"
+    for index, frame in enumerate(DATA["frames"]):
+        points = frame_drill_points(frame)
+        group(f"Frame_{index}", panel_frame, frame, index, points)
+        height = 2.6 if frame["type"] == "duct" else 3.6
+        mat = IVORY if frame["type"] == "duct" else STEEL
+        for hole, (x, z) in enumerate(points):
+            key = index * 3 + hole
+            cut(sheet, cylinder((x, -1.6, z), 2.2, 7.0, PLATE, sides=16))
+            cylinder((x, -1.6, z), 2.22, 3.2, PLATE, sides=16).name = f"SheetBlank_{key}"
+            cylinder((x, height / 2, z), 2.22, height, mat, sides=16).name = f"FrameBlank_{key}"
+            group(f"FrameBolt_{key}", screw, x, height + 1.25, z, 3.25)
         if frame["type"] == "duct":
-            box((cx, 1.3, cz), (w, 2.6, d), IVORY, .42)
-            length = max(w, d)
-            for offset in range(6, int(length) - 4, 14):
-                for side in (0, 1):
-                    at = (x + offset, 10, z + 2 + side*(d-4)) if w > d else (x + 2 + side*(w-4), 10, z + offset)
-                    box(at, (8.4, 17.4, 3) if w > d else (3, 17.4, 8.4), IVORY, .42, segments=1)
-        else:
-            box((cx, 1.8, cz), (w, 3.6, d), STEEL, .42)
-            for side in (4, d - 4):
-                box((cx, 4.7, z + side), (w, 4.0, 5), STEEL, .60)
-            for offset in range(16, int(w)-8, 28):
+            x, z, w, d = (frame[key] for key in ("x", "y", "w", "h"))
+            cover = box((x + w / 2, 19.8, z + d / 2), (w, 2.2, d), IVORY, .7)
+            cover.name = f"Cover_{index}"
+    for side in range(2):
+        for row, frame in enumerate(DATA["frames"][2:6]):
+            group(f"Junction_{row * 2 + side}", junction_wall, side, frame)
+
+def frame_drill_points(frame):
+    x, z, w, d = (frame[key] for key in ("x", "y", "w", "h"))
+    if w > d:
+        return [(x + offset, z + d / 2) for offset in (30, w / 2, w - 30)]
+    return [(x + w / 2, z + offset) for offset in (30, d / 2, d - 30)]
+
+def junction_wall(side, frame):
+    x, z, w, d = (DATA["frames"][side][key] for key in ("x", "y", "w", "h"))
+    inner = x + (w - 2 if side == 0 else 2)
+    for offset in range(6, int(d) - 4, 14):
+        if frame["y"] <= z + offset < frame["y"] + frame["h"]:
+            box((inner, 10, z + offset), (3, 17.4, 8.4), IVORY, .42, segments=1)
+
+def panel_frame(frame, index, points):
+    x, z, w, d = (frame[key] for key in ("x", "y", "w", "h"))
+    cx, cz = x + w / 2, z + d / 2
+    if frame["type"] == "duct":
+        base = box((cx, 1.3, cz), (w, 2.6, d), IVORY, .42)
+        for offset in range(6, int(max(w, d)) - 4, 14):
+            for side in (0, 1):
+                if index < 2 and side != index and any(
+                        other["y"] <= z + offset < other["y"] + other["h"] for other in DATA["frames"][2:6]):
+                    continue
+                at = (x + offset, 10, z + 2 + side*(d-4)) if w > d else (x + 2 + side*(w-4), 10, z + offset)
+                box(at, (8.4, 17.4, 3) if w > d else (3, 17.4, 8.4), IVORY, .42, segments=1)
+    else:
+        base = box((cx, 1.8, cz), (w, 3.6, d), STEEL, .42)
+        for side in (4, d - 4):
+            box((cx, 4.7, z + side), (w, 4.0, 5), STEEL, .60)
+        for offset in range(16, int(w)-8, 28):
+            if all(abs(x + offset - px) > 9 for px, _ in points):
                 box((x+offset, 3.65, cz), (13, .15, 4.3), GRAPHITE, .07)
+    for x, z in points:
+        cut(base, cylinder((x, 1.6, z), 2.2, 7.0, base.data.materials[0], sides=16))
+
+def power_cord():
+    rubber = material("Cable rubber", (.016, .022, .022), .68)
+    tape = material("Cable wrap", (.079, .074, .055), .7)
+    points = [(95, 12, 16), (47, 12, 18), (-12, 11, 54), (-101, 10, 45),
+              (-118, 10, -15), (-71, 9, -52), (15, 8, -42), (43, 8, 1),
+              (-9, 7, 40), (-84, 7, 37), (-104, 7, -13), (-66, 6, -39),
+              (-18, 6, -30), (28, 6, -61), (54, 5, -69)]
+    cable("Folded cable", points, 6.5, rubber)
+    box((-98, 9, 29), (20, 12, 9), tape, 1.0)
+    group("CordPlug", cord_plug, rubber)
+    for z, mat in ((-82, COPPER), (-69, BLUE), (-56, GREEN)):
+        cable("Insulated branch", [(52, 5, -69), (71, 4.5, z), (96, 3.5, z)], 2.3, mat)
+        cylinder((98.5, 3.5, z), 1.1, 5, BRASS, "x", .12, sides=12)
+
+def cord_plug(rubber):
+    box((101, 15, 16), (45, 26, 32), rubber, 4)
+    for z in (8, 24):
+        cylinder((123, 11, z), 2.15, 17, STEEL, "x", .25, sides=16)
 
 BUILD = {"mcb": mcb, "fuse": fuse, "smps": smps, "plc": plc, "pos": pos,
          "relay": relay, "timer": timer, "xtb40": xtb, "xtb50": xtb, "tb": tb, "servo": servo}
 
 only = set(sys.argv[sys.argv.index("--") + 1:]) if "--" in sys.argv else set()
-if only - (set(BUILD) | {"panel"}):
+if only - (set(BUILD) | {"panel", "power_cord"}):
     raise ValueError("Unknown catalog model in Blender arguments")
 clear()
 for key, definition in DATA["types"].items():
@@ -263,3 +556,6 @@ for key, definition in DATA["types"].items():
 if not only or "panel" in only:
     panel()
     export("panel")
+if not only or "power_cord" in only:
+    power_cord()
+    export("power_cord")

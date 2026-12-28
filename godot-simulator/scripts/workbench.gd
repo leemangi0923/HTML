@@ -4,14 +4,15 @@ const BENCH := preload("res://assets/bench.glb")
 const PANEL := preload("res://assets/panel.glb")
 const TB := preload("res://assets/terminal_block.glb")
 const RELAY := preload("res://assets/relay.glb")
-const WOOD := preload("res://assets/wood.gdshader")
 const SCALE_MM := 0.001
 const ACCENT := Color("#ffbf69")
 const GREEN := Color("#85dfae")
 
 var embedded_in_workshop := false
+var interface_theme: Theme
 var station_enabled := true
 var overlay := CanvasLayer.new()
+var action_card: Control
 
 var state := BenchWireState.new()
 var storage := BenchWorkspaceSave.new()
@@ -90,9 +91,7 @@ func _build_workbench() -> void:
 	add_child(desk)
 	var wood := desk.find_child("Wood", true, false) as MeshInstance3D
 	if wood:
-		var wood_material := ShaderMaterial.new()
-		wood_material.shader = WOOD
-		wood.material_override = wood_material
+		wood.material_override = TaskWorkshopFinish.timber()
 	if not embedded_in_workshop:
 		var floor_mesh := MeshInstance3D.new()
 		var floor_box := BoxMesh.new()
@@ -400,26 +399,23 @@ func _build_interface() -> void:
 	var ui := Control.new()
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var theme := Theme.new()
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Malgun Gothic", "Noto Sans CJK KR", "Arial"])
-	theme.default_font = font
-	theme.default_font_size = 15
-	ui.theme = theme
+	ui.theme = interface_theme if interface_theme != null else TaskWorkshopTheme.create()
 	overlay.add_child(ui)
 
-	var heading := _card(ui, Vector2(24, 20), Vector2(390, 84))
-	_label(heading, "산업용로봇   /   1과제", 14, ACCENT)
-	_label(heading, "제어판 배선 실습", 28, Color("#f1f5f9"))
+	if not embedded_in_workshop:
+		var heading := _card(ui, Vector2(20, 16), Vector2(350, 78))
+		_label(heading, "산업용로봇  ·  1과제", 12, TaskWorkshopTheme.SUCCESS)
+		_label(heading, "제어판 배선 실습", 23, TaskWorkshopTheme.INK)
 
-	var actions := _card(ui, Vector2(24, 138), Vector2(230, 335))
-	_label(actions, "단자 선택", 13, Color("#aab9c8"))
+	var actions := _card(ui, Vector2(6, TaskWorkshopTheme.BODY_TOP if embedded_in_workshop else 106), Vector2(238, 0))
+	action_card = actions.get_parent() as Control
+	_label(actions, "단자 선택", 16, TaskWorkshopTheme.INK)
 	var shortcut := HBoxContainer.new()
 	actions.add_child(shortcut)
 	_button(shortcut, "TB.1.t  [4]", _focus.bind("TB.1.t"))
 	_button(shortcut, "R1.13  [5]", _focus.bind("R1.13"))
-	readout = _label(actions, "", 22, Color("#eef3f8"))
-	task = _label(actions, "", 14, Color("#b8c5d0"))
+	readout = _label(actions, "", 22, TaskWorkshopTheme.INK)
+	task = _label(actions, "", 14, TaskWorkshopTheme.MUTED)
 	var separator := HSeparator.new()
 	actions.add_child(separator)
 	insert_button = _button(actions, "끝 끼우기   E", _apply_action.bind("insert"))
@@ -431,8 +427,8 @@ func _build_interface() -> void:
 	_button(files, "저장   S", _save_workspace)
 	_button(files, "불러오기   L", _load_workspace)
 
-	var metrics := _card(ui, Vector2(-231, 66 if embedded_in_workshop else 20), Vector2(207, 52), Control.PRESET_TOP_RIGHT)
-	performance = _label(metrics, "프레임 시간 측정 중", 14, Color("#d6e0e9"))
+	var metrics := _card(ui, Vector2(-227, TaskWorkshopTheme.BODY_TOP if embedded_in_workshop else 16), Vector2(207, 52), Control.PRESET_TOP_RIGHT)
+	performance = _label(metrics, "프레임 시간 측정 중", 14, TaskWorkshopTheme.MUTED)
 
 	var navigation := _card(ui, Vector2(-346, -183 if embedded_in_workshop else -127), Vector2(322, 104), Control.PRESET_BOTTOM_RIGHT)
 	var views := HBoxContainer.new()
@@ -440,17 +436,17 @@ func _build_interface() -> void:
 	_button(views, "사선   1", camera.preset.bind("orbit"))
 	_button(views, "상단   2", camera.preset.bind("top"))
 	_button(views, "정면   3", camera.preset.bind("front"))
-	_label(navigation, "우클릭 회전  ·  휠 이동 및 확대\nShift+드래그로 전선 정리", 13, Color("#bac7d3"))
+	_label(navigation, "우클릭 회전  ·  휠 이동 및 확대\nShift+드래그로 전선 정리", 13, TaskWorkshopTheme.MUTED)
 
 	var notice := _card(ui, Vector2(24, -152 if embedded_in_workshop else -96), Vector2(560, 73), Control.PRESET_BOTTOM_LEFT)
-	_label(notice, "배선 상태", 12, ACCENT)
-	tip = _label(notice, "", 15, Color("#e2eaf2"))
+	_label(notice, "배선 상태", 12, TaskWorkshopTheme.AMBER)
+	tip = _label(notice, "", 15, TaskWorkshopTheme.INK)
 
 func _refresh_hud() -> void:
 	readout.text = "단자 미선택" if selected.is_empty() else selected
 	var path_status := "도통" if state.conducts("TB.1.b", "R1.13") else "미도통"
 	task.text = "삽입 %d/2   ·   %s" % [state.inserted.size(), path_status]
-	task.modulate = GREEN if path_status == "도통" else Color.WHITE
+	task.add_theme_color_override("font_color", TaskWorkshopTheme.SUCCESS if path_status == "도통" else TaskWorkshopTheme.MUTED)
 	var active := selected in BenchWireState.ENDS
 	insert_button.disabled = not active or selected in state.inserted
 	screw_button.disabled = selected not in state.inserted
@@ -467,13 +463,6 @@ func _card(parent: Control, at: Vector2, size: Vector2, anchor := Control.PRESET
 	panel.offset_top = at.y
 	panel.offset_right = at.x + size.x
 	panel.offset_bottom = at.y + size.y
-	var card_style := StyleBoxFlat.new()
-	card_style.bg_color = Color("#152029f5")
-	card_style.border_color = Color("#485965")
-	card_style.set_border_width_all(1)
-	card_style.set_corner_radius_all(10)
-	card_style.set_content_margin_all(13)
-	panel.add_theme_stylebox_override("panel", card_style)
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 6)
@@ -495,18 +484,6 @@ func _button(parent: Control, caption: String, action: Callable) -> Button:
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size.y = 29
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for mode in ["normal", "hover", "pressed", "disabled"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = {
-			"normal": Color("#293944"), "hover": Color("#3b515f"),
-			"pressed": Color("#62513a"), "disabled": Color("#202b33")
-		}[mode]
-		style.set_corner_radius_all(5)
-		style.content_margin_left = 9.0
-		style.content_margin_right = 9.0
-		button.add_theme_stylebox_override(mode, style)
-	button.add_theme_color_override("font_color", Color("#e8eef3"))
-	button.add_theme_color_override("font_disabled_color", Color("#8696a3"))
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button

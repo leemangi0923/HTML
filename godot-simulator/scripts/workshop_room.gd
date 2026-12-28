@@ -2,19 +2,39 @@ class_name TaskWorkshopRoom
 extends Node3D
 
 const BENCH_ORIGIN := Vector3(-1.33, 0.94, -1.16)
+const ROBOT_TABLE_CENTER := Vector2(1.36, -1.12)
+const WALK_BOUNDARY_LAYER := 1 << 9
+const ROBOT_TABLE_HEIGHT := .86
+const ROBOT_TABLE_THICKNESS := .058
+const ROBOT_TABLE_UNDERSIDE := ROBOT_TABLE_HEIGHT - ROBOT_TABLE_THICKNESS
+const PANEL_MOUNT_ORIGIN := Vector3(1.21, ROBOT_TABLE_UNDERSIDE - .012, ROBOT_TABLE_CENTER.y + .12)
 const ZONES := {
 	"all": Vector3(0, 0.70, 0),
 	"bench": Vector3(-1.33, 0.76, -1.10),
 	"floor": Vector3(-1.30, 0.035, 1.05),
 	"top": Vector3(1.33, 0.87, -1.05),
-	"side": Vector3(1.35, 0.47, -0.58),
+	"side": Vector3(ROBOT_TABLE_CENTER.x, .47, PANEL_MOUNT_ORIGIN.z),
 }
-const WOOD := preload("res://assets/wood.gdshader")
+const CONTROLLER := preload("res://assets/robot_controller.glb")
+const CONTROLLER_BASE := Vector3(0.97, 0.196, -0.90)
+const OPERATOR_PANEL := preload("res://assets/operator_panel.glb")
+const CONVEYOR := preload("res://assets/conveyor.glb")
+const POWER_CORD := preload("res://assets/catalog/power_cord.glb")
+const OUTLET_BASE := Vector3(-0.42, 0, 0.15)
 
 var supports: Dictionary = {}
+var wood_board: MeshInstance3D
 var wall_north: MeshInstance3D
 var wall_east: MeshInstance3D
-var cover: Node3D
+var controller_cover_preview := false
+var keyed_cover: Node3D
+var controller_service_bay: Node3D
+var operator_panel: Node3D
+var operator_stand: Node3D
+var conveyor: StaticBody3D
+var cord: StaticBody3D
+var test_pack: Node3D
+var outlet_plug: Node3D
 var parts: Array[StaticBody3D] = []
 var materials: Dictionary = {}
 
@@ -24,35 +44,69 @@ func _ready() -> void:
 	_build_materials()
 
 func _build_room() -> void:
-	_surface("floor", "바닥", Vector3(0, 0, 0), Vector2(5.24, 4.16), 0.12, "#535e66")
-	wall_north = _solid("NorthWall", Vector3(0, 1.24, -2.12), Vector3(5.30, 2.48, 0.08), "#8596a1")
-	wall_east = _solid("EastWall", Vector3(2.66, 1.24, 0), Vector3(0.08, 2.48, 4.32), "#718794")
-	_box(wall_north, Vector3(0, -1.165, 0.047), Vector3(5.24, 0.15, 0.014), "#344451")
-	_box(wall_east, Vector3(-0.047, -1.165, 0), Vector3(0.014, 0.15, 4.16), "#344451")
-	_box(wall_north, Vector3(0, -0.13, 0.047), Vector3(5.24, 0.032, 0.013), "#cb944e")
+	var floor_mesh := _surface("floor", "바닥", Vector3(0, 0, 0), Vector2(5.24, 4.16), 0.12, "#697478")
+	floor_mesh.material_override = TaskWorkshopFinish.surface("floor")
+	wall_north = _solid("NorthWall", Vector3(0, 1.24, -2.12), Vector3(5.30, 2.48, 0.08), "#d9dcd5")
+	wall_east = _solid("EastWall", Vector3(2.66, 1.24, 0), Vector3(0.08, 2.48, 4.32), "#d9dcd5")
+	wall_north.material_override = TaskWorkshopFinish.surface("wall")
+	wall_east.material_override = TaskWorkshopFinish.surface("wall")
+	_box(wall_north, Vector3(0, -.73, .041), Vector3(5.24, 1.01, .004),
+		"#8b9a97").material_override = TaskWorkshopFinish.surface("wall_base")
+	_box(wall_east, Vector3(-.041, -.73, 0), Vector3(.004, 1.01, 4.16),
+		"#8b9a97").material_override = TaskWorkshopFinish.surface("wall_base")
+	_box(wall_north, Vector3(0, -1.193, 0.049), Vector3(5.24, 0.094, 0.014), "#3d4a4b")
+	_box(wall_east, Vector3(-0.049, -1.193, 0), Vector3(0.014, 0.094, 4.16), "#3d4a4b")
+	_box(wall_north, Vector3(0, -0.19, 0.049), Vector3(5.24, 0.041, 0.016), "#cfb07a")
 	for x in [-1.50, 1.49]:
-		_box(wall_north, Vector3(x, 0.58, 0.049), Vector3(1.33, 0.55, 0.034), "#5c727e")
-		_box(wall_north, Vector3(x, 0.58, 0.074), Vector3(1.24, 0.46, 0.016), "#a7bac5")
-		_box(wall_north, Vector3(x, 0.58, 0.088), Vector3(0.028, 0.46, 0.013), "#657b87")
-	_collider("WestBoundary", Vector3(-2.66, 1.10, 0), Vector3(0.08, 2.20, 4.32))
-	_collider("SouthBoundary", Vector3(0, 1.10, 2.12), Vector3(5.30, 2.20, 0.08))
-	for x in [-2.0, -1.0, 0.0, 1.0, 2.0]:
-		_box(self, Vector3(x, 0.0002, 0), Vector3(0.008, 0.0003, 4.14), "#4b565e")
-	for z in [-1.5, -0.5, 0.5, 1.5]:
-		_box(self, Vector3(0, 0.0002, z), Vector3(5.22, 0.0003, 0.008), "#4b565e")
-	# Mark the floor work area and the central walkway.
-	for x in [-2.32, -0.35]:
-		_box(self, Vector3(x, 0.001, 1.06), Vector3(0.023, 0.002, 1.54), "#dca853")
-	for z in [0.30, 1.82]:
-		_box(self, Vector3(-1.335, 0.001, z), Vector3(1.97, 0.002, 0.023), "#dca853")
-	for z in [-1.75, -1.25, -0.75, -0.25, 0.25, 0.75, 1.25, 1.75]:
-		_box(self, Vector3(0, 0.001, z), Vector3(0.035, 0.002, 0.26), "#7c8a90")
+		_box(wall_north, Vector3(x, 0.58, 0.049), Vector3(1.33, 0.55, 0.034), "#545e61")
+		var frame := _box(wall_north, Vector3(x, 0.58, 0.071), Vector3(1.28, 0.50, 0.025), "#b1b9bb")
+		frame.material_override = TaskWorkshopFinish.surface("aluminum")
+		for pane in [-1, 1]:
+			_box(wall_north, Vector3(x + .314 * pane, 0.58, 0.086), Vector3(0.602, 0.44, 0.008), "#8fa7aa")
+		_box(wall_north, Vector3(x, .302, .067), Vector3(1.39, .035, .113), "#b8b9ad")
+	_collider("WestBoundary", Vector3(-2.66, 1.10, 0), Vector3(0.08, 2.20, 4.32)).collision_layer = WALK_BOUNDARY_LAYER
+	_collider("SouthBoundary", Vector3(0, 1.10, 2.12), Vector3(5.30, 2.20, 0.08)).collision_layer = WALK_BOUNDARY_LAYER
+	_build_floor_marks()
 	_room_label("가공 · 준비", Vector3(-1.33, 0.006, 1.72), true)
 	_room_label("장착 · 확인", Vector3(1.32, 0.006, 1.02), true)
 
+func _build_floor_marks() -> void:
+	var seams: Array[Transform3D] = []
+	for x in [-2.0, -1.0, 0.0, 1.0, 2.0]:
+		seams.append(Transform3D(Basis.from_scale(Vector3(0.008, 0.0003, 4.14)), Vector3(x, 0.0002, 0)))
+	for z in [-1.5, -0.5, 0.5, 1.5]:
+		seams.append(Transform3D(Basis.from_scale(Vector3(5.22, 0.0003, 0.008)), Vector3(0, 0.0002, z)))
+	_floor_batch("FloorSeams", "#4b565e", seams)
+
+	var outline: Array[Transform3D] = []
+	for x in [-2.32, -0.35]:
+		outline.append(Transform3D(Basis.from_scale(Vector3(0.023, 0.002, 1.54)), Vector3(x, 0.001, 1.06)))
+	for z in [0.30, 1.82]:
+		outline.append(Transform3D(Basis.from_scale(Vector3(1.97, 0.002, 0.023)), Vector3(-1.335, 0.001, z)))
+	_floor_batch("PreparationOutline", "#dca853", outline)
+
+	var walkway: Array[Transform3D] = []
+	var dash_size := Basis.from_scale(Vector3(0.035, 0.002, 0.26))
+	for z in [-1.75, -1.25, -0.75, -0.25, 0.25, 0.75, 1.25, 1.75]:
+		walkway.append(Transform3D(dash_size, Vector3(0, 0.001, z)))
+	_floor_batch("WalkwayDashes", "#7c8a90", walkway)
+
+func _floor_batch(title: String, color: String, marks: Array[Transform3D]) -> void:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = BoxMesh.new()
+	batch.instance_count = marks.size()
+	for i in range(marks.size()):
+		batch.set_instance_transform(i, marks[i])
+	var node := MultiMeshInstance3D.new()
+	node.name = title
+	node.multimesh = batch
+	node.material_override = _material(color)
+	add_child(node)
+
 func _build_workstations() -> void:
 	var bench_top := _surface("desk", "배선 책상", Vector3(-1.33, 0.729, -1.15), Vector2(1.77, 1.05), 0.049, "#9e673a")
-	_wood(bench_top)
+	bench_top.material_override = TaskWorkshopFinish.timber()
 	_legs(-1.33, -1.15, 0.72, 1.77, 1.05, "#344453")
 	_collider("BenchModule", BENCH_ORIGIN - Vector3(0, 0.079, 0), Vector3(0.57, 0.265, 0.41))
 	_room_label("배선 책상", Vector3(-1.33, 0.753, -0.65), false)
@@ -60,45 +114,75 @@ func _build_workstations() -> void:
 	_box(self, Vector3(-1.99, 0.782, -1.40), Vector3(0.20, 0.018, 0.25), "#dc9f51")
 	for x in [-2.08, -2.02, -1.96, -1.90]:
 		_box(self, Vector3(x, 0.789, -1.40), Vector3(0.011, 0.035, 0.25), "#344453")
-	var board := _surface("wood", "준비 나무판", Vector3(-1.33, 0.053, 1.04), Vector2(1.55, 1.08), 0.05, "#966139")
-	_wood(board)
+	wood_board = _surface("wood", "준비 나무판", Vector3(-1.33, 0.053, 1.04), Vector2(1.55, 1.08), 0.05, "#966139")
+	wood_board.material_override = TaskWorkshopFinish.timber(true)
 	for x in [-1.98, -0.68]:
-		_box(self, Vector3(x, 0.056, 1.52), Vector3(0.15, 0.006, 0.022), "#6d482b")
+		_box(wood_board, Vector3(x + 1.33, .028, .48), Vector3(0.15, 0.006, 0.022), "#6d482b")
 
-	_surface("robot", "로봇 상판", Vector3(1.36, 0.86, -1.12), Vector2(1.77, 1.20), 0.058, "#66818e")
-	_legs(1.36, -1.12, 0.84, 1.77, 1.20, "#6d818c")
+	var robot_top := _surface("robot", "로봇 상판", Vector3(ROBOT_TABLE_CENTER.x, ROBOT_TABLE_HEIGHT, ROBOT_TABLE_CENTER.y),
+		Vector2(1.77, 1.20), ROBOT_TABLE_THICKNESS, "#aeb4b4")
+	robot_top.material_override = TaskWorkshopFinish.surface("sheet")
+	_legs(ROBOT_TABLE_CENTER.x, ROBOT_TABLE_CENTER.y, 0.84, 1.77, 1.20, "#6d818c", true)
 	for x in [0.54, 2.18]:
 		_profile(Vector3(x, 0.878, -1.12), Vector3(0.06, 0.038, 1.24))
 	for z in [-1.73, -0.53]:
 		_profile(Vector3(1.36, 0.878, z), Vector3(1.77, 0.038, 0.06))
 	_profile(Vector3(1.36, 0.26, -0.59), Vector3(1.68, 0.055, 0.05))
 	_room_label("로봇 상판", Vector3(1.36, 0.915, -1.63), true)
-	_room_label("옆면 장착 레일", Vector3(1.38, 0.19, -0.55), false)
 
-	# Unpowered controller model and a removable view obstruction in front of it.
-	_solid("Controller", Vector3(0.97, 0.49, -0.82), Vector3(0.51, 0.48, 0.31), "#2f3b44")
-	_box(self, Vector3(0.97, 0.47, -0.655), Vector3(0.45, 0.396, 0.025), "#445660")
-	_box(self, Vector3(0.92, 0.60, -0.635), Vector3(0.23, 0.035, 0.018), "#1c282e")
-	for i in range(6):
-		_box(self, Vector3(0.815 + i * 0.045, 0.47, -0.633), Vector3(0.032, 0.043, 0.020), "#78a592")
-	for i in range(7):
-		_box(self, Vector3(1.218, 0.40 + i * 0.026, -0.81), Vector3(0.010, 0.009, 0.17), "#1d2a32")
-	cover = _collider("ControllerGuard", Vector3(0.97, 0.50, -0.49), Vector3(0.54, 0.55, 0.045))
-	_box(cover, Vector3.ZERO, Vector3(0.54, 0.55, 0.045), "#a1adb1")
-	for z in [-0.023, 0.023]:
-		_box(cover, Vector3(0, 0.16, z), Vector3(0.22, 0.036, 0.014), "#26333d")
-	_room_label("제어기 가림판", Vector3(0.97, 0.54, -0.461), false, cover)
-	_profile(Vector3(1.73, 0.52, -0.60), Vector3(0.43, 0.033, 0.055))
-	_profile(Vector3(1.73, 0.40, -0.60), Vector3(0.43, 0.033, 0.055))
+	var controller := CONTROLLER.instantiate() as Node3D
+	controller.name = "Controller"
+	controller.position = CONTROLLER_BASE
+	TaskWorkshopFinish.finish_model(controller, {"Satin silver housing": "controller", "Satin metal shield": "aluminum",
+		"Black molded frame": "housing", "Cast connector shells": "steel", "Satin inner chassis": "aluminum"})
+	keyed_cover = controller.get_node("ControllerKeyedCover")
+	controller_service_bay = controller.get_node("ControllerServiceBay")
+	set_controller_cover_preview(false)
+	controller.add_child(_collider("Housing", Vector3(0, 0.176, 0), Vector3(0.244, 0.352, 0.405), Vector3.ZERO, false))
+	controller.add_child(_collider("CarryFrame", Vector3(0, 0.435, 0), Vector3(0.305, 0.166, 0.467), Vector3.ZERO, false))
+	add_child(controller)
+	for x in [-0.083, 0.083]:
+		_profile(CONTROLLER_BASE + Vector3(x, -0.020, 0), Vector3(0.044, 0.040, 0.52))
+	for z in [-0.24, 0.24]:
+		_profile(CONTROLLER_BASE + Vector3(0, -0.044, z), Vector3(0.34, 0.040, 0.04))
 
-	# Upper HMI support and controls with distinct front pieces.
-	_solid("OperatorPlate", Vector3(1.90, 1.11, -1.47), Vector3(0.43, 0.37, 0.065), "#6a7e88")
-	_box(self, Vector3(1.90, 1.16, -1.429), Vector3(0.30, 0.185, 0.032), "#202c35")
-	_box(self, Vector3(1.90, 1.16, -1.410), Vector3(0.262, 0.147, 0.009), "#47868c")
-	_box(self, Vector3(1.90, 0.931, -1.50), Vector3(0.082, 0.14, 0.095), "#597480")
-	for item in [[1.78, "#3e996e"], [1.89, "#da5252"], [2.02, "#efaa4c"]]:
-		_cylinder(self, Vector3(item[0], 0.98, -1.413), 0.024, 0.014, "#475a67", Vector3(90, 0, 0))
-		_cylinder(self, Vector3(item[0], 0.98, -1.402), 0.018, 0.016, item[1], Vector3(90, 0, 0))
+	var left := PANEL_MOUNT_ORIGIN.x + TaskPanelWork.CLAMP_AT[0].x * TaskPanelWork.MM
+	var right := PANEL_MOUNT_ORIGIN.x + TaskPanelWork.CLAMP_AT[2].x * TaskPanelWork.MM
+	var middle := (left + right) * .5
+	var upright_bottom := PANEL_MOUNT_ORIGIN.y - TaskPanelWork.CLAMP_AT[1].y * TaskPanelWork.MM - .04
+	var upright_height := ROBOT_TABLE_UNDERSIDE - upright_bottom
+	for i in range(2):
+		_profile(Vector3(middle, PANEL_MOUNT_ORIGIN.y - [.32, .44][i], PANEL_MOUNT_ORIGIN.z - .0775),
+			Vector3(right - left, .033, .055), "PanelMountCrossrail%d" % i)
+		_profile(Vector3([left, right][i], upright_bottom + upright_height * .5, PANEL_MOUNT_ORIGIN.z - .027),
+			Vector3(.033, upright_height, .046), "PanelMountUpright%d" % i)
+	_room_label("옆면 장착 레일", Vector3(middle, upright_bottom - .025, PANEL_MOUNT_ORIGIN.z + .01), false)
+
+	_build_operator_station()
+
+func set_controller_cover_preview(show_closed: bool) -> void:
+	controller_cover_preview = show_closed
+	keyed_cover.visible = show_closed
+	controller_service_bay.visible = not show_closed
+
+func _build_operator_station() -> void:
+	operator_panel = OPERATOR_PANEL.instantiate() as Node3D
+	operator_panel.name = "OperatorPlate"
+	TaskWorkshopFinish.finish_model(operator_panel, {"plate": "aluminum", "glass": "screen", "steel": "steel", "black": "bezel", "case": "housing"})
+	operator_panel.add_child(_collider("OperatorAssembly", Vector3(0, 0, -0.010),
+		Vector3(0.375, 0.270, 0.068), Vector3.ZERO, false))
+	add_child(operator_panel)
+	for x in [-0.176, 0.176]:
+		_box(self, TaskOperatorAssembly.LOOSE_BASE + Vector3(x, -0.030, 0),
+			Vector3(0.013, 0.053, 0.223), "#303d44")
+
+	# The stand is a separate fixture behind the plate.
+	var base := _solid("OperatorStand", Vector3(2.125, 0.868, -1.56), Vector3(0.085, 0.016, 0.086), "#a3afb3")
+	operator_stand = base
+	_cylinder(base, Vector3(0, 0.126, 0), 0.020, 0.24, "#929fa5")
+	_cylinder(base, Vector3(-0.064, 0.240, 0), 0.014, 0.128, "#929fa5", Vector3(0, 0, 90))
+	_cylinder(base, Vector3(-0.126, 0.240, 0.038), 0.014, 0.076, "#929fa5", Vector3(90, 0, 0))
+	_box(base, Vector3(-0.126, 0.240, 0.079), Vector3(0.035, 0.047, 0.016), "#a3afb3")
 
 func _build_materials() -> void:
 	var panel := _part("연습 철판", Vector3(-1.46, 0.053, 1.07), Vector3(0.52, 0.030, 0.37), ["floor", "wood", "desk"])
@@ -107,26 +191,35 @@ func _build_materials() -> void:
 		for z in [-0.156, 0.156]:
 			_cylinder(panel, Vector3(x, 0.027, z), 0.012, 0.0045, "#5b6e77")
 	_room_label("연습 철판", Vector3(0, 0.027, 0), true, panel)
-	var conveyor := _part("컨베이어 모형", Vector3(1.35, 0.86, -0.96), Vector3(0.57, 0.101, 0.26), ["floor", "wood", "desk", "robot"])
-	_box(conveyor, Vector3(0, 0.037, 0), Vector3(0.52, 0.059, 0.215), "#687b84")
-	_box(conveyor, Vector3(0, 0.076, 0), Vector3(0.49, 0.024, 0.177), "#2d404d")
-	for x in [-0.238, 0.238]:
-		_cylinder(conveyor, Vector3(x, 0.068, 0), 0.024, 0.18, "#52616a", Vector3(90, 0, 0))
-	for z in [-0.115, 0.115]:
-		_box(conveyor, Vector3(0, 0.064, z), Vector3(0.57, 0.050, 0.024), "#aab9c2")
-	for x in [-0.157, 0.157]:
-		_box(conveyor, Vector3(x, 0.084, -0.107), Vector3(0.027, 0.030, 0.024), "#d6a15d")
-	var cord := _part("전원 케이블 모형", Vector3(1.72, 0, 1.40), Vector3(0.32, 0.040, 0.21), ["floor", "wood", "desk"])
-	for i in range(3):
-		var loop := TorusMesh.new()
-		loop.inner_radius = 0.061 + i * 0.013
-		loop.outer_radius = loop.inner_radius + 0.010
-		loop.rings = 24
-		loop.ring_segments = 7
-		_mesh(cord, Vector3(-0.052, 0.009, 0), loop, "#273541")
-	_box(cord, Vector3(0.089, 0.019, 0.033), Vector3(0.068, 0.034, 0.050), "#30424d")
-	for z in [0.020, 0.046]:
-		_cylinder(cord, Vector3(0.136, 0.017, z), 0.004, 0.028, "#b7c3c9", Vector3(0, 0, 90))
+	conveyor = _part("컨베이어", Vector3(1.35, 0.86, -0.96), Vector3(0.528, 0.081, 0.172), ["floor", "wood", "desk", "robot"])
+	var conveyor_model := CONVEYOR.instantiate() as Node3D
+	TaskWorkshopFinish.finish_model(conveyor_model, {"belt": "belt", "aluminum": "aluminum", "fastener": "steel"})
+	# Center the footprint over the motor and leads as well as the belt.
+	conveyor_model.position.z = 0.0432
+	conveyor.add_child(conveyor_model)
+	test_pack = Node3D.new()
+	test_pack.name = "TestPack"
+	conveyor.add_child(test_pack)
+	_box(test_pack, Vector3(0, .010, 0), Vector3(.040, .020, .040), "#b82a26")
+	_box(test_pack, Vector3(0, .020, 0), Vector3(.036, .001, .036), "#d94a3b")
+	test_pack.hide()
+	cord = _part("전원 케이블", Vector3(1.72, 0, 1.40), Vector3(0.32, 0.040, 0.21), ["floor", "wood", "desk"])
+	cord.add_child(POWER_CORD.instantiate())
+	var outlet := _collider("PowerStrip", OUTLET_BASE, Vector3(.32, .035, .058), Vector3(0, .0175, 0))
+	TaskEquipmentMesh.outlet(outlet)
+	outlet_plug = Node3D.new()
+	outlet.add_child(outlet_plug)
+	_box(outlet_plug, Vector3(0, .042, 0), Vector3(.033, .022, .033), "#252c2e")
+	_box(outlet_plug, Vector3(0, .041, .021), Vector3(.016, .013, .018), "#282d2d")
+	outlet_plug.hide()
+
+func show_preparation_materials(wood: bool, hmi: bool, practice_plate: bool) -> void:
+	wood_board.visible = wood
+	wood_board.get_child(0).collision_layer = int(wood)
+	operator_panel.visible = hmi
+	operator_panel.get_node("OperatorAssembly").collision_layer = int(hmi)
+	parts[0].visible = practice_plate
+	parts[0].collision_layer = 2 if practice_plate else 0
 
 func _part(title: String, at: Vector3, size: Vector3, allowed: Array) -> StaticBody3D:
 	var body := _collider(title, at, size, Vector3(0, size.y * 0.5, 0))
@@ -146,20 +239,55 @@ func _surface(id: String, title: String, at: Vector3, size: Vector2, thickness: 
 	supports[id] = {"name": title, "bounds": Rect2(Vector2(at.x, at.z) - size / 2.0, size), "height": at.y}
 	return mesh
 
-func _legs(x: float, z: float, height: float, width: float, depth: float, color: String) -> void:
+func _legs(x: float, z: float, height: float, width: float, depth: float, color: String, aluminum := false) -> void:
+	var bolts: Array[Transform3D] = []
 	for side in [-1, 1]:
 		for end in [-1, 1]:
 			var at := Vector3(x + side * (width / 2.0 - 0.09), height / 2.0, z + end * (depth / 2.0 - 0.09))
-			_solid("DeskLeg", at, Vector3(0.055, height, 0.055), color)
+			var leg_size := Vector3(0.055, height, 0.055)
+			if aluminum:
+				_profile(at, leg_size, "DeskLeg")
+				var plate_at := Vector3(at.x, height - 0.052, at.z + end * 0.030)
+				var plate := _box(self, plate_at, Vector3(0.040, 0.073, 0.006), "#979d9d")
+				plate.name = "LegTiePlate"
+				plate.material_override = TaskWorkshopFinish.surface("aluminum")
+				var axis := Basis(Vector3.RIGHT, end * PI / 2)
+				for offset in [-0.024, 0.024]:
+					bolts.append(Transform3D(axis, plate_at + Vector3(0, offset, end * 0.004)))
+			else:
+				_solid("DeskLeg", at, leg_size, color)
 			_box(self, Vector3(at.x, 0.022, at.z), Vector3(0.092, 0.044, 0.092), "#293742")
-		_box(self, Vector3(x + side * (width / 2.0 - 0.09), 0.25, z), Vector3(0.047, 0.05, depth - 0.14), color)
+		var brace_at := Vector3(x + side * (width / 2.0 - 0.09), 0.25, z)
+		var brace_size := Vector3(0.047, 0.05, depth - 0.14)
+		if aluminum:
+			_profile(brace_at, brace_size, "DeskBrace", false)
+		else:
+			_box(self, brace_at, brace_size, color)
+	if aluminum:
+		var head := CylinderMesh.new()
+		head.height = 0.004
+		head.top_radius = 0.006
+		head.bottom_radius = 0.006
+		head.radial_segments = 6
+		head.rings = 0
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = head
+		batch.instance_count = bolts.size()
+		for i in range(bolts.size()):
+			batch.set_instance_transform(i, bolts[i])
+		var fasteners := MultiMeshInstance3D.new()
+		fasteners.name = "LegTieBolts"
+		fasteners.multimesh = batch
+		fasteners.material_override = TaskWorkshopFinish.surface("steel")
+		add_child(fasteners)
 
-func _profile(at: Vector3, size: Vector3) -> void:
-	_solid("Frame", at, size, "#97aeb9")
-	if size.x > size.z:
-		_box(self, at + Vector3(0, 0, size.z * 0.5 + 0.0008), Vector3(size.x - 0.018, 0.009, 0.0014), "#50636c")
-	else:
-		_box(self, at + Vector3(0, size.y * 0.5 + 0.0008, 0), Vector3(0.009, 0.0014, size.z - 0.018), "#50636c")
+func _profile(at: Vector3, size: Vector3, title := "Frame", collides := true) -> void:
+	var profile := _mesh(self, at, TaskSlottedProfile.build(size), "#afb7b9")
+	profile.name = title
+	profile.material_override = TaskWorkshopFinish.surface("profile")
+	if collides:
+		profile.add_child(_collider(title + "Shape", Vector3.ZERO, size, Vector3.ZERO, false))
 
 func _solid(title: String, at: Vector3, size: Vector3, color: String) -> MeshInstance3D:
 	var mesh := _box(self, at, size, color)
@@ -198,19 +326,17 @@ func _mesh(parent: Node3D, at: Vector3, shape: Mesh, color: String) -> MeshInsta
 	var node := MeshInstance3D.new()
 	node.mesh = shape
 	node.position = at
+	node.material_override = _material(color)
+	parent.add_child(node)
+	return node
+
+func _material(color: String) -> StandardMaterial3D:
 	if color not in materials:
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(color)
 		mat.roughness = 0.73
 		materials[color] = mat
-	node.material_override = materials[color]
-	parent.add_child(node)
-	return node
-
-func _wood(node: MeshInstance3D) -> void:
-	var mat := ShaderMaterial.new()
-	mat.shader = WOOD
-	node.material_override = mat
+	return materials[color]
 
 func _room_label(value: String, at: Vector3, flat: bool, parent: Node3D = null) -> void:
 	if parent == null:
@@ -224,7 +350,7 @@ func _room_label(value: String, at: Vector3, flat: bool, parent: Node3D = null) 
 	label.outline_size = 2
 	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	label.modulate = Color("#e6dee0")
-	label.position = parent.to_local(at) if parent == cover else at
+	label.position = at
 	if flat:
 		label.rotation_degrees.x = -90
 	parent.add_child(label)

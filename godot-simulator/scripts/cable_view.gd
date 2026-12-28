@@ -27,15 +27,18 @@ func rebuild(state: BenchWireState, ports: Dictionary, pinch: Vector3) -> void:
 			finish])
 	else:
 		corners.append(Vector3(0.040, SETTLED_HEIGHT, 0.033))
-	points = _round_corners(corners)
-	mesh = _tube(points)
+	points = round_corners(corners)
+	mesh = tube(points)
 
-func _round_corners(corners: PackedVector3Array) -> PackedVector3Array:
+static func round_corners(corners: PackedVector3Array, min_turn := 0.0) -> PackedVector3Array:
 	var rounded := PackedVector3Array([corners[0]])
 	for i in range(1, corners.size() - 1):
 		var center := corners[i]
 		var left := corners[i - 1] - center
 		var right := corners[i + 1] - center
+		if min_turn > 0.0 and (-left).angle_to(right) < min_turn:
+			rounded.append(center)
+			continue
 		var radius := minf(0.009, minf(left.length(), right.length()) * 0.42)
 		var a := center + left.normalized() * radius
 		var b := center + right.normalized() * radius
@@ -48,7 +51,7 @@ func _round_corners(corners: PackedVector3Array) -> PackedVector3Array:
 		rounded.append(corners[-1])
 	return rounded
 
-func _tube(path: PackedVector3Array) -> ArrayMesh:
+static func tube(path: PackedVector3Array, radius := RADIUS) -> ArrayMesh:
 	var builder := SurfaceTool.new()
 	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var axis := Vector3.UP
@@ -64,7 +67,7 @@ func _tube(path: PackedVector3Array) -> ArrayMesh:
 			var angle := TAU * float(side) / float(SIDES)
 			var radial := normal * cos(angle) + other * sin(angle)
 			builder.set_normal(radial)
-			builder.add_vertex(path[i] + radial * RADIUS)
+			builder.add_vertex(path[i] + radial * radius)
 		if i > 0:
 			for side in range(SIDES):
 				var following := (side + 1) % SIDES
@@ -72,7 +75,11 @@ func _tube(path: PackedVector3Array) -> ArrayMesh:
 				var b := index - SIDES + following
 				var c := index + side
 				var d := index + following
-				for v in [a, c, d, a, d, b]:
-					builder.add_index(v)
+				builder.add_index(a)
+				builder.add_index(c)
+				builder.add_index(d)
+				builder.add_index(a)
+				builder.add_index(d)
+				builder.add_index(b)
 		index += SIDES
 	return builder.commit()

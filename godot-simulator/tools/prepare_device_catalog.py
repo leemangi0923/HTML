@@ -13,8 +13,8 @@ DEVICE_RULES = {
     "mcb": ("2극 차단기", "LS BK63H · 사진 반영 기록", 34, (12, 10), (0, 34, 13, 35.2, 27, 56)),
     "fuse": ("퓨즈 홀더", "기존 웹 모델 · 30mm 유리관", 27, (13, 10), (0, 28, 13, 36, 12, 54)),
     "smps": ("스위칭 전원", "Autonics SPB-120-24 · 사진 반영 기록", 41, (9, 10), (0, 40, 15, 50, 19, 65)),
-    "plc": ("PLC", "LS XGB · XBC-DR32H 사진 외형", 33, (8.2, 5.7), (0, 31, 17, 120, 14, 61)),
-    "pos": ("위치결정 카드", "기존 웹 PLC 결합 외형", 34, (7, 6), (0, 32, 0, 22, 13, 95)),
+    "plc": ("PLC", "LS XGB · XBC-DN32H", 56, (7.8, 5.2), (0, 48, 14, 110, 16, 32)),
+    "pos": ("위치결정 카드", "LS ELECTRIC · XBF-PD02A", 56, (7, 6), (0, 32, 0, 20, 33, 60)),
     "relay": ("릴레이와 소켓", "KH-RS-14M · 기존 웹 및 1단계 모델", 13, (6.7, 7.1), (2.5, 12, 17.7, 26, 21, 39.6)),
     "timer": ("타이머와 소켓", "KH-TDR-R8 · 기존 웹 모델", 15, (8.0, 9), (4, 15, 14, 32, 27, 44)),
     "xtb40": ("아이오 링크 40핀", "IOLINK XTB-40H · 기존 웹 모델", 14, (6.3, 6.0), (2, 11, 1, 145, 9, 15)),
@@ -22,6 +22,9 @@ DEVICE_RULES = {
     "xtb50": ("아이오 링크 50핀", "IOLINK XTB-50H · 기존 웹 모델", 14, (6.3, 6.0), (2, 11, 1, 180, 9, 15)),
     "servo": ("서보 드라이버", "LS L7S 계열 · 사진 반영 기록", 55, (6, 5.4), (27, 48, 4, 23, 13, 144)),
 }
+
+# Measured closed assembly. Individual widths are estimated from the front photograph.
+PLC_ASSEMBLY = {"dimensions_mm": [130, 60, 65], "plc_width_mm": 110, "members": ["PLC", "POS"]}
 
 def later_servo_ports(html):
     """Read the two groups and PE position from the shared web terminal definition."""
@@ -42,6 +45,9 @@ def later_servo_ports(html):
 
 def coordinates(raw, kind, height, cell):
     x, z = round(raw["x"], 4), round(raw["y"], 4)
+    if kind == "plc":
+        x = round(x * PLC_ASSEMBLY["plc_width_mm"] / 120.0, 4)
+        z = {4.3: 4.5, 10.9: 10.1, 84: 49.9, 90.6: 55.5}[z]
     sign = -1 if raw["d"] == "up" else 1
     screw = kind != "servo" or raw["k"] == "PE"
     y = height
@@ -62,16 +68,29 @@ def main():
     servo_ports = later_servo_ports((REPO / "index.html").read_text())
     kinds = {}
     placements = []
+    plc = next(item for item in original["devices"] if item["type"] == "plc")
+    pos = next(item for item in original["devices"] if item["type"] == "pos")
+    width, depth, _ = PLC_ASSEMBLY["dimensions_mm"]
+    plc_width = PLC_ASSEMBLY["plc_width_mm"]
+    # Preserve the center of the assembled pair on the DIN rail.
+    assembly_x = (plc["x"] + pos["x"] + pos["w"] - width) / 2
+    assembly_z = plc["y"] + (plc["h"] - depth) / 2
     for device in original["devices"]:
         kind = device["type"]
         unique_id = "SV" if kind == "servo" else device["name"]
-        placements.append({"id": unique_id, "model": kind, "xy_mm": [device["x"], device["y"]]})
+        x, z = device["x"], device["y"]
+        w, d = device["w"], device["h"]
+        if kind == "plc":
+            x, z, w, d = assembly_x, assembly_z, plc_width, depth
+        elif kind == "pos":
+            x, z, w, d = assembly_x + plc_width, assembly_z, width - plc_width, depth
+        placements.append({"id": unique_id, "model": kind, "xy_mm": [x, z]})
         if kind in kinds:
             continue
         name, reference, height, cell, guard = DEVICE_RULES[kind]
         kinds[kind] = {
             "name": name, "appearance": reference,
-            "outline_mm": [device["w"], device["h"]],
+            "outline_mm": [w, d],
             "profile_estimated": True,
             "case_box_mm": list(guard),
             "cell_mm": list(cell),
@@ -84,6 +103,7 @@ def main():
         "panel_source": "godot-workshop/assets/layout.json",
         "frames": [{key: frame[key] for key in ("type", "x", "y", "w", "h")} for frame in original["frames"]],
         "devices": placements, "types": kinds,
+        "plc_assembly": PLC_ASSEMBLY,
     }
     assert len({item["id"] for item in placements}) == len(placements) == 19
     assert sum(len(kinds[item["model"]]["ports"]) for item in placements) == 360

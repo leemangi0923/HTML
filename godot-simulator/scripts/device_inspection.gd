@@ -3,21 +3,24 @@ extends Node3D
 
 const CATALOG := "res://data/device_catalog.json"
 const ASSETS := "res://assets/catalog/"
+const SCULTA_PLC := preload("res://assets/sculta/plc_set.glb")
+const SCULTA_DEVICES := {
+	"servo": preload("res://assets/sculta/servo.glb"),
+	"smps": preload("res://assets/sculta/smps.glb"),
+}
 const MM := 0.001
 const DEVICE_LAYER := 16
 const TERMINAL_LAYER := 8
-const ACCENT := Color("#ffbf69")
+const ACCENT := TaskWorkshopTheme.AMBER
 const INLET := Color("#7be6c9")
-# Print positions on the mesh nameplates in model-local millimeters.
-const NAMEPLATES := {
-	"mcb": Vector3(17.6, 61.60, 59),
-	"smps": Vector3(25, 60.46, 35),
-	"plc": Vector3(53, 45.88, 55),
-	"relay": Vector3(15.5, 33.47, 48),
-	"servo": Vector3(37, 61.57, 135),
-}
+const RELAY_NAMEPLATE := Vector3(15.5, 33.47, 48) * MM
 
 var plate := Node3D.new()
+var work := TaskPanelWork.new()
+var interface_theme: Theme
+var work_card: VBoxContainer
+var reference_card: Control
+var panel_model: Node3D
 var camera := BenchInspectCamera.new()
 var active := false
 var loaded := false
@@ -25,6 +28,18 @@ var load_error := ""
 var entries: Dictionary = {}
 var types: Dictionary = {}
 var width_mm := Vector2.ZERO
+var plc_assembly: Dictionary
+var plc_covers_open := true
+var input_locked := false
+var plc_flap_open := false
+var plc_covers: Array[Node3D] = []
+var plc_cover_poses: Array[Transform3D] = []
+var plc_cover_shapes: Array[CollisionShape3D] = []
+var plc_flap: Node3D
+var plc_flap_pose: Transform3D
+var plc_controls: HBoxContainer
+var plc_cover_button: Button
+var plc_flap_button: Button
 var selected_device := ""
 var selected_pin := ""
 var view_kind := "oblique"
@@ -46,6 +61,7 @@ var insertion_axis := MeshInstance3D.new()
 
 func _ready() -> void:
 	add_child(plate)
+	add_child(work)
 	camera.fov = 38
 	camera.near = 0.006
 	camera.far = 15.0
@@ -62,11 +78,17 @@ func set_active(enabled: bool) -> void:
 	visible = enabled
 	ui.visible = enabled
 	if not enabled:
+		if loaded:
+			set_plc_covers(true)
+			set_plc_flap(false)
 		return
-	if not loaded and load_error.is_empty():
-		_build_catalog()
+	prepare()
 	camera.make_current()
 	_refresh_panel()
+
+func prepare() -> void:
+	if not loaded and load_error.is_empty():
+		_build_catalog()
 
 func _build_catalog() -> void:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(CATALOG))
@@ -75,16 +97,29 @@ func _build_catalog() -> void:
 		return
 	width_mm = Vector2(data.panel_mm[0], data.panel_mm[1])
 	types = data.types
-	plate.add_child(_model("panel"))
+	plc_assembly = data.plc_assembly
+	panel_model = _model("panel")
+	TaskWorkshopFinish.finish_model(panel_model, {"Galvanized steel": "sheet"})
+	plate.add_child(panel_model)
+	var plc_models := _instantiate_plc_models()
 	var scene_cache: Dictionary = {}
 	device_list.add_item("제어판 전체")
 	device_list.set_item_metadata(0, "")
 	for placement: Dictionary in data.devices:
 		var kind: String = placement.model
 		var definition: Dictionary = types[kind]
-		if not scene_cache.has(kind):
-			scene_cache[kind] = load(ASSETS + kind + ".glb")
-		var instance := (scene_cache[kind] as PackedScene).instantiate() as Node3D
+		var instance: Node3D
+		if kind in plc_models:
+			instance = plc_models[kind]
+		else:
+			if not scene_cache.has(kind):
+				scene_cache[kind] = SCULTA_DEVICES[kind] if kind in SCULTA_DEVICES else load(ASSETS + kind + ".glb")
+			instance = (scene_cache[kind] as PackedScene).instantiate() as Node3D
+		if kind in SCULTA_DEVICES:
+			TaskWorkshopFinish.finish_model(instance, {
+				"Textured slate shell": "servo_resin", "Heat sink aluminum": "aluminum",
+				"Textured ivory casing": "smps_resin",
+			})
 		plate.add_child(instance)
 		instance.position = Vector3(placement.xy_mm[0], 2 if kind == "servo" else 6, placement.xy_mm[1]) * MM
 		var id: String = placement.id
@@ -94,14 +129,50 @@ func _build_catalog() -> void:
 		device_list.set_item_metadata(device_list.item_count - 1, id)
 		var label_at := Vector3(definition.outline_mm[0] * 0.5, 0.17, -5.6) * MM
 		_model_text(instance, id, label_at, 5.7, Color("#1d2a34"))
-		if kind in NAMEPLATES:
-			var ink := Color("#f4f5f2") if kind == "mcb" else Color("#16242f")
-			_model_text(instance, id, NAMEPLATES[kind] * MM, 4.1, ink)
+		if kind == "relay":
+			_model_text(instance, id, RELAY_NAMEPLATE, 4.1, Color("#16242f"))
 	loaded = true
+	_setup_plc_lids()
+	work.setup(plate, panel_model, entries, data.frames, work_card)
+	work.station_changed.connect(_work_station)
 	_preset("oblique")
+
+func set_work_mode(enabled: bool) -> void:
+	if not loaded or work.active == enabled:
+		return
+	panel_turns = 0
+	plate.transform = Transform3D.IDENTITY
+	reference_card.visible = not enabled
+	work.set_active(enabled)
+	_work_station()
+
+func _work_station() -> void:
+	rotation.x = 0.0
+	position = Vector3(-1.71, 0.735, -1.45)
+	if work.active:
+		if work.state.stage == 0:
+			position = Vector3(-1.71, 0.057, 0.74)
+		elif work.state.stage == 2:
+			position = TaskWorkshopRoom.PANEL_MOUNT_ORIGIN
+			rotation.x = PI / 2.0
+		view_kind = "top"
+	if active:
+		select_device("", false)
+		close_focus = false
+		_preset(view_kind)
 
 func _model(kind: String) -> Node3D:
 	return (load(ASSETS + kind + ".glb") as PackedScene).instantiate()
+
+static func _instantiate_plc_models() -> Dictionary:
+	var assembly := SCULTA_PLC.instantiate()
+	var models := {"plc": assembly.get_node("PlcModel"),
+		"pos": assembly.get_node("PositioningCardModel")}
+	# Share the imported print texture while retaining both device-local anchors.
+	for anchor in models.values():
+		assembly.remove_child(anchor)
+	assembly.free()
+	return models
 
 func _register_device(id: String, anchor: Node3D, definition: Dictionary, kind: String) -> void:
 	var housing := StaticBody3D.new()
@@ -132,21 +203,62 @@ func _register_device(id: String, anchor: Node3D, definition: Dictionary, kind: 
 	entries[id] = {"anchor": anchor, "definition": definition, "ports": ports,
 		"kind": kind, "occluder": housing, "terminal_housing": terminal_housing}
 
-static func _box_shape(body: CollisionObject3D, at: Vector3, size: Vector3) -> void:
+static func _box_shape(body: CollisionObject3D, at: Vector3, size: Vector3) -> CollisionShape3D:
 	var shape := BoxShape3D.new()
 	shape.size = size
 	var node := CollisionShape3D.new()
 	node.position = at
 	node.shape = shape
 	body.add_child(node)
+	return node
+
+func _setup_plc_lids() -> void:
+	var anchor: Node3D = entries.PLC.anchor
+	plc_flap = anchor.get_node("PlcFlap")
+	plc_flap_pose = plc_flap.transform
+	for name_and_center in [["PlcCoverTop", 6.9], ["PlcCoverBottom", 53.1]]:
+		var cover: Node3D = anchor.get_node(name_and_center[0])
+		plc_covers.append(cover)
+		plc_cover_poses.append(cover.transform)
+		plc_cover_shapes.append(_box_shape(entries.PLC.occluder,
+			Vector3(plc_assembly.plc_width_mm * .5, 63.6, name_and_center[1]) * MM,
+			Vector3(plc_assembly.plc_width_mm - .6, 2.8, 13.8) * MM))
+	set_plc_covers(true)
+
+func set_plc_covers(open: bool) -> void:
+	plc_covers_open = open
+	for i in range(plc_covers.size()):
+		var hinge := Vector3(0, 0.06383, 0.0136 if i == 0 else 0.0464)
+		var angle := deg_to_rad(100.0 if i == 0 else -100.0) if open else 0.0
+		plc_covers[i].transform = _hinged(plc_cover_poses[i], hinge, Vector3.RIGHT, angle)
+		plc_cover_shapes[i].disabled = open
+	if plc_cover_button != null:
+		plc_cover_button.text = "단자 덮개 닫기" if open else "단자 덮개 열기"
+	if selected_device == "PLC":
+		if not open:
+			select_pin("")
+		pin_list.disabled = not open
+		pin_labels.visible = open
+		_refresh_panel()
+
+func set_plc_flap(open: bool) -> void:
+	plc_flap_open = open
+	plc_flap.transform = _hinged(plc_flap_pose, Vector3(.0273, .0638, 0), Vector3.BACK,
+		-1.65 if open else 0.0)
+	plc_flap_button.text = "통신 덮개 닫기" if open else "통신 덮개 열기"
+
+static func _hinged(pose: Transform3D, hinge: Vector3, axis: Vector3, angle: float) -> Transform3D:
+	var basis := Basis(axis, angle)
+	return Transform3D(basis, hinge - basis * hinge) * pose
 
 static func _meters(values: Array) -> Vector3:
 	return Vector3(values[0], values[1], values[2]) * MM
 
-func pick_at(pixel: Vector2) -> Dictionary:
-	var origin := camera.project_ray_origin(pixel)
-	var direction := camera.project_ray_normal(pixel)
-	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * camera.far, DEVICE_LAYER | TERMINAL_LAYER)
+func pick_at(pixel: Vector2, viewport_camera: Camera3D = null) -> Dictionary:
+	var eye := camera as Camera3D if viewport_camera == null else viewport_camera
+	var origin := eye.project_ray_origin(pixel)
+	var direction := eye.project_ray_normal(pixel)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * eye.far, DEVICE_LAYER | TERMINAL_LAYER)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return {}
@@ -176,7 +288,7 @@ func select_device(id: String, focus: bool) -> void:
 			var row: Dictionary = ports[key]
 			pin_list.add_item(row.mark if row.mark == key else "%s  ·  %s" % [row.mark, key])
 			pin_list.set_item_metadata(pin_list.item_count - 1, key)
-	pin_list.disabled = pin_list.item_count == 1
+	pin_list.disabled = pin_list.item_count == 1 or (id == "PLC" and not plc_covers_open)
 	_build_pin_labels()
 	if focus:
 		close_focus = not id.is_empty()
@@ -184,7 +296,7 @@ func select_device(id: String, focus: bool) -> void:
 	_refresh_panel()
 
 func select_pin(key: String) -> void:
-	if selected_device.is_empty() or key not in entries[selected_device].ports:
+	if selected_device.is_empty() or key not in entries[selected_device].ports or (selected_device == "PLC" and not plc_covers_open):
 		selected_pin = ""
 	else:
 		selected_pin = key
@@ -198,6 +310,7 @@ func _build_pin_labels() -> void:
 	for child in pin_labels.get_children():
 		pin_labels.remove_child(child)
 		child.queue_free()
+	pin_labels.visible = selected_device != "PLC" or plc_covers_open
 	if selected_device.is_empty():
 		return
 	var entry: Dictionary = entries[selected_device]
@@ -306,6 +419,9 @@ func _update_markers() -> void:
 func _view_center() -> Vector3:
 	if close_focus and selected_device in entries:
 		var entry: Dictionary = entries[selected_device]
+		if selected_device in plc_assembly.members:
+			var dims := _meters(plc_assembly.dimensions_mm)
+			return to_local(entries.PLC.anchor.to_global(Vector3(dims.x * .5, dims.z * .82, dims.y * .5)))
 		var dims: Array = entry.definition.outline_mm
 		var port_at: Vector3 = Vector3(dims[0] * 0.5, 13, dims[1] * 0.5) * MM
 		return to_local(entry.anchor.to_global(port_at)) - Vector3.RIGHT * maxf(dims[0], dims[1]) * (0.16 * MM)
@@ -317,11 +433,11 @@ func _preset(kind: String) -> void:
 	var span := width_mm.x * MM
 	if close_focus and selected_device in entries:
 		var dims: Array = entries[selected_device].definition.outline_mm
-		span = maxf(dims[0], dims[1]) * MM
+		span = (plc_assembly.dimensions_mm[0] if selected_device in plc_assembly.members else maxf(dims[0], dims[1])) * MM
 	camera.distance = maxf(span * (2.04 if close_focus else 1.79), 0.176)
 	match kind:
 		"top":
-			camera.pitch = PI / 2
+			camera.pitch = PI / 2.0
 			camera.yaw = 0.0
 		"side":
 			camera.pitch = 0.34
@@ -336,6 +452,8 @@ func _focus_current() -> void:
 	_preset(view_kind)
 
 func _rotate_plate() -> void:
+	if work.active:
+		return
 	panel_turns = (panel_turns + 1) % 4
 	var center := Vector3(width_mm.x / 2.0, 0, width_mm.y / 2.0) * MM
 	plate.rotation.y = float(panel_turns) * PI / 2.0
@@ -348,7 +466,7 @@ func _toggle_axes() -> void:
 	_refresh_panel()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not active or not loaded:
+	if input_locked or not active or not loaded:
 		return
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
@@ -356,10 +474,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
 			camera.pan(event.relative)
 	elif event is InputEventMouseButton and event.pressed:
+		if work.active and not event.ctrl_pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			return
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP: camera.zoom(0.87)
 			MOUSE_BUTTON_WHEEL_DOWN: camera.zoom(1.15)
 			MOUSE_BUTTON_LEFT:
+				if work.active:
+					work.click(camera, event.position)
+					return
 				var result := pick_at(event.position)
 				if result.is_empty():
 					return
@@ -369,36 +492,38 @@ func _unhandled_input(event: InputEvent) -> void:
 				if event.double_click:
 					_focus_current()
 	elif event is InputEventKey and event.pressed and not event.echo:
+		if work.active and event.physical_keycode in [KEY_1, KEY_2, KEY_3] and not event.ctrl_pressed:
+			return
 		match event.physical_keycode:
 			KEY_1: _preset("oblique")
 			KEY_2: _preset("top")
 			KEY_3: _preset("side")
 			KEY_T: _rotate_plate()
 			KEY_F: _toggle_axes()
+			KEY_Z:
+				if work.active:
+					work.undo()
 
 func _build_ui() -> void:
 	ui.layer = 2
 	add_child(ui)
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Malgun Gothic", "Noto Sans CJK KR", "Arial"])
-	var theme := Theme.new()
-	theme.default_font = font
-	theme.default_font_size = 14
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.theme = theme
+	root.theme = interface_theme
 	ui.add_child(root)
-	var left := _card(root, Control.PRESET_TOP_LEFT, Vector2(24, 20), Vector2(266, 336))
-	_text(left, "산업용로봇  /  1과제", 13, ACCENT)
-	title = _text(left, "제어판 기구 확인", 22, Color("#ebf3f8"))
+	work_card = _card(root, Control.PRESET_TOP_LEFT, Vector2(6, TaskWorkshopTheme.BODY_TOP), Vector2(274, 0))
+	work_card.get_parent().hide()
+	var left := _card(root, Control.PRESET_TOP_LEFT, Vector2(6, TaskWorkshopTheme.BODY_TOP), Vector2(266, 0))
+	reference_card = left.get_parent() as Control
+	title = _text(left, "제어판 전체", 20, TaskWorkshopTheme.INK)
 	device_list = OptionButton.new()
 	device_list.focus_mode = Control.FOCUS_NONE
 	device_list.fit_to_longest_item = false
 	device_list.item_selected.connect(func(index: int) -> void: select_device(device_list.get_item_metadata(index), true))
 	left.add_child(device_list)
-	info = _text(left, "", 14, Color("#ccdbe6"))
-	part_notes = _text(left, "", 13, Color("#95aab9"))
+	info = _text(left, "", 14, TaskWorkshopTheme.INK)
+	part_notes = _text(left, "", 13, TaskWorkshopTheme.MUTED)
 	part_notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pin_list = OptionButton.new()
 	pin_list.focus_mode = Control.FOCUS_NONE
@@ -412,33 +537,39 @@ func _build_ui() -> void:
 	left.add_child(actions)
 	_button(actions, "기구 확대", _focus_current)
 	_button(actions, "축 표시 F", _toggle_axes)
-
-	var navigation := _card(root, Control.PRESET_BOTTOM_RIGHT, Vector2(-353, -152), Vector2(329, 75))
-	var row := HBoxContainer.new()
-	navigation.add_child(row)
-	_button(row, "사선 1", _preset.bind("oblique"))
-	_button(row, "상단 2", _preset.bind("top"))
-	_button(row, "낮은 시점 3", _preset.bind("side"))
-	_button(row, "판 회전 T", _rotate_plate)
-	_text(navigation, "우클릭 회전 · 가운데 이동 · 휠 확대", 13, Color("#b5c7d6"))
+	plc_controls = HBoxContainer.new()
+	left.add_child(plc_controls)
+	_button(plc_controls, "단자 덮개 닫기", func() -> void: set_plc_covers(not plc_covers_open))
+	plc_cover_button = plc_controls.get_child(0)
+	_button(plc_controls, "통신 덮개 열기", func() -> void: set_plc_flap(not plc_flap_open))
+	plc_flap_button = plc_controls.get_child(1)
+	plc_controls.hide()
 
 func _refresh_panel() -> void:
 	_update_markers()
+	plc_controls.visible = selected_device in ["PLC", "POS"]
 	if not load_error.is_empty():
 		info.text = load_error
 		return
 	if selected_device.is_empty():
-		info.text = "760 × 600 mm  ·  기구 19개"
+		info.text = "760 × 600 mm  ·  기구 18세트"
 		part_notes.text = "기구 또는 단자를 클릭하세요.\n두 번 누르면 선택한 기구를 확대합니다."
 		pin_info.text = "단자 선택 대기"
 		pin_list.disabled = true
 		return
 	var entry: Dictionary = entries[selected_device]
 	info.text = "%s  ·  %d개 단자" % [selected_device, entry.ports.size()]
-	part_notes.text = "%s\n%.1f × %.1f mm · 높이 잠정" % [entry.definition.appearance,
-		entry.definition.outline_mm[0], entry.definition.outline_mm[1]]
+	if plc_controls.visible:
+		info.text = "PLC와 위치결정카드"
+		part_notes.text = "%s\n한 세트 %d × %d × %d mm" % ([entry.definition.appearance] + plc_assembly.dimensions_mm)
+	else:
+		part_notes.text = "%s\n%.1f × %.1f mm · 높이 잠정" % [entry.definition.appearance,
+			entry.definition.outline_mm[0], entry.definition.outline_mm[1]]
 	if selected_pin.is_empty():
-		pin_info.text = "나사 또는 구멍을 선택하세요."
+		match selected_device:
+			"POS": pin_info.text = "위치결정카드 커넥터"
+			"PLC": pin_info.text = "나사를 선택하세요." if plc_covers_open else "단자 덮개를 열어 주세요."
+			_: pin_info.text = "나사 또는 구멍을 선택하세요."
 	else:
 		var port: Dictionary = entry.ports[selected_pin]
 		pin_info.text = "%s.%s   /   표기 %s\n%s" % [selected_device, selected_pin, port.mark,
@@ -453,13 +584,6 @@ func _card(parent: Control, anchor: Control.LayoutPreset, at: Vector2, size: Vec
 	panel.offset_right = at.x + size.x
 	panel.offset_top = at.y
 	panel.offset_bottom = at.y + size.y
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#15212bf5")
-	style.border_color = Color("#4d606f")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(9)
-	style.set_content_margin_all(11)
-	panel.add_theme_stylebox_override("panel", style)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -14,6 +14,35 @@ func _run() -> void:
 	await process_frame
 	await physics_frame
 	await physics_frame
+	_key(KEY_4)
+	var wood_point: Vector2 = app.orbit.unproject_position(TaskWorkshopPreparation.ITEMS.wood[2])
+	var wood_click := InputEventMouseButton.new()
+	wood_click.button_index = MOUSE_BUTTON_LEFT
+	wood_click.position = wood_point
+	wood_click.pressed = true
+	root.push_input(wood_click, true)
+	wood_click = wood_click.duplicate()
+	wood_click.pressed = false
+	root.push_input(wood_click, true)
+	_check(app.zone == "all" and app.preparation.placed.has("wood"), "A screen click places the wood from the initial overview")
+	var boundary: StaticBody3D = app.room.get_node("SouthBoundary")
+	_check(bool(app.walk.collision_mask & boundary.collision_layer), "The invisible boundary still stops the player")
+	_key(KEY_2)
+	_check(app.preparation.held == "opplate" and app.hotbar.selected == 1, "Number keys hold the corresponding material")
+	_check(app.preparation.place("robot", Vector3(1.87, .86, -1.24)), "The selected material can be placed normally")
+	_key(KEY_1)
+	var distance: float = app.orbit.distance
+	_wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	_check(app.preparation.held == "opkit" and app.hotbar.selected == 2,
+		"Wheel selection skips the material already placed")
+	_check(is_equal_approx(app.orbit.distance, distance), "Changing hotbar slot does not zoom the camera")
+	_wheel(MOUSE_BUTTON_WHEEL_UP, true)
+	_check(app.orbit.distance < distance and app.preparation.held == "opkit", "Ctrl-wheel zooms without changing the held material")
+	_key(KEY_1)
+	app.preparation.restore({})
+	app._open_zone("all")
+	await physics_frame
+	await physics_frame
 	_check(app.mode == "room" and root.get_camera_3d() == app.orbit, "The main scene starts with the workshop overview")
 	await _capture("overview")
 	var angle: float = app.orbit.yaw
@@ -29,19 +58,43 @@ func _run() -> void:
 	_check(not app.room.wall_north.visible, "The outside view clears the wall but retains its body")
 	_key(KEY_0)
 	_check(app.room.wall_north.visible, "Returning inside the view restores the wall")
-	_key(KEY_7)
+	_key(KEY_7, true)
 	_check(app.zone == "floor" and app.orbit.target == TaskWorkshopRoom.ZONES.floor, "Floor shortcut focuses the preparation board")
-	_key(KEY_8)
+	_key(KEY_8, true)
 	_check(app.zone == "top", "Robot top shortcut changes the focused zone")
-	_key(KEY_9)
-	_check(app.room.cover.visible, "Controller guard begins visible")
-	_key(KEY_G)
-	_check(not app.room.cover.visible, "Controller guard can be hidden")
+	_key(KEY_9, true)
+	_check(not app.room.has_node("ControllerGuard"), "The workshop has no external controller guard")
+	var left: MeshInstance3D = app.room.get_node("PanelMountUpright0")
+	var right: MeshInstance3D = app.room.get_node("PanelMountUpright1")
+	var table: Rect2 = app.room.supports.robot.bounds
+	_check(is_equal_approx((left.global_position.x + right.global_position.x) * .5, 1.59),
+		"The mounting rails retain the original lateral position to the right")
+	for member: MeshInstance3D in [left, right, app.room.get_node("PanelMountCrossrail0"), app.room.get_node("PanelMountCrossrail1")]:
+		var depth := member.global_position.z
+		_check(depth > table.get_center().y and depth < table.get_center().y + .16,
+			"Every mounting rail sits slightly in front of the tabletop depth midpoint")
+	_check(app.room.controller_service_bay.visible and not app.room.keyed_cover.visible,
+		"The installed controller starts with its own keyed cover removed")
+	await process_frame
+	var lid_click := InputEventMouseButton.new()
+	lid_click.button_index = MOUSE_BUTTON_LEFT
+	lid_click.position = app.keyed_cover_button.get_global_rect().get_center()
+	lid_click.pressed = true
+	root.push_input(lid_click, true)
+	lid_click = lid_click.duplicate()
+	lid_click.pressed = false
+	root.push_input(lid_click, true)
+	_check(app.room.keyed_cover.visible and not app.room.controller_service_bay.visible,
+		"The dock previews the controller's own keyed cover")
+	_key(KEY_K)
+	_check(app.room.controller_service_bay.visible and not app.room.keyed_cover.visible, "K returns to the installed open bay")
 	await _capture("side")
-	_key(KEY_8)
-	_check(app.room.cover.visible, "Changing zones restores the guard")
+	_key(KEY_K)
+	_key(KEY_8, true)
+	_check(app.room.controller_service_bay.visible and not app.room.keyed_cover.visible,
+		"Changing zones returns the controller to its installed open configuration")
 
-	_key(KEY_6)
+	_key(KEY_6, true)
 	var bench: Node3D = app.bench
 	_check(bench.station_enabled and root.get_camera_3d() == bench.camera, "Workstation opens the precise wiring camera")
 	_key(KEY_4)
@@ -62,7 +115,7 @@ func _run() -> void:
 	app.drawing.chart.reset_view()
 	await _capture("drawing")
 	_key(KEY_ESCAPE)
-	_key(KEY_6)
+	_key(KEY_6, true)
 	_check(bench.selected == "R1.13" and bench.state.conducts("TB.1.b", "R1.13"), "Leaving precise mode preserves view selection and wiring")
 
 	_key(KEY_TAB)
@@ -93,11 +146,11 @@ func _run() -> void:
 	_check(app.walk.position.z < before_collision.z and app.walk.position.z >= -0.47, "Table collision stops walking through its edge")
 	_key(KEY_ESCAPE)
 
-	_key(KEY_7)
+	_key(KEY_7, true)
 	var panel: StaticBody3D = app.room.parts[0]
 	var original: Vector3 = panel.global_position
 	_check(app.carry.pick(_above(original)), "Ray picks up the practice plate")
-	_key(KEY_8)
+	_key(KEY_8, true)
 	_check(app.carry.held == panel, "Changing the viewed zone preserves the held material")
 	_check(not app.carry.drop(_above(Vector3(0.62, 0.86, -1.16))), "The plate rejects the non-preparation robot surface")
 	_key(KEY_ESCAPE)
@@ -112,14 +165,24 @@ func _run() -> void:
 	var board_target := Vector3(-0.94, 0.053, 0.65)
 	_check(app.carry.drop(_above(board_target)), "The conveyor can be set on the wooden board")
 	_check(conveyor.global_position.distance_to(board_target) < 0.0001, "Placement uses the hit surface height")
-	_key(KEY_7)
+	_key(KEY_7, true)
 	await _capture("floor")
 	_key(KEY_Z)
 	_check(conveyor.global_position.distance_to(conveyor_start) < 0.0001, "Undo returns the conveyor to its original support")
 	await _ticks(2)
+	_check(app.carry.pick(_above(conveyor_start)), "The conveyor can be picked up again")
+	var conveyor_floor := Vector3(0.70, 0, 1.25)
+	_check(app.carry.drop(_above(conveyor_floor)), "The conveyor can be placed on the floor")
+	await _ticks(2)
+	_check(app.carry.pick(_above(conveyor_floor)), "The conveyor can be picked up from the floor")
+	_check(app.carry.drop(_above(Vector3(-0.86, 0.729, -0.80))), "The conveyor can be placed on the wiring desk")
+	await _ticks(2)
 	var cord: StaticBody3D = app.room.parts[2]
 	_check(app.carry.pick(_above(cord.global_position)), "The power cable can be picked up on the floor")
 	_check(app.carry.drop(_above(Vector3(1.45, 0, 1.35))), "The power cable can be placed on a free floor area")
+	await _ticks(2)
+	_check(app.carry.pick(_above(cord.global_position)), "The power cable can be picked up again")
+	_check(app.carry.drop(_above(Vector3(-1.00, 0.053, 1.42))), "The power cable can be placed on the wooden board")
 
 	print("Stage Two: ", "FAILED" if failed else "PASS")
 	quit(1 if failed else 0)
@@ -128,14 +191,23 @@ func _above(at: Vector3) -> Dictionary:
 	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.2, at - Vector3.UP * 0.09, 3)
 	return app.room.get_world_3d().direct_space_state.intersect_ray(ray)
 
-func _key(code: Key) -> void:
+func _key(code: Key, alt := false) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = code
 	event.pressed = true
+	event.alt_pressed = alt
 	root.push_input(event, true)
 	var released := event.duplicate() as InputEventKey
 	released.pressed = false
 	root.push_input(released, true)
+
+func _wheel(button: MouseButton, ctrl := false) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.position = Vector2(639, 360)
+	event.pressed = true
+	event.ctrl_pressed = ctrl
+	root.push_input(event, true)
 
 func _ticks(count: int) -> void:
 	for i in range(count):
