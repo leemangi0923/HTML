@@ -407,3 +407,4 @@
 
 - Sculta까지 반영한 Godot 4.8 프로젝트 ZIP을 `downloads/task1-godot-4.8-latest.zip`에 두고, 저장소 README 맨 위와 다운로드 안내에 직접 받기 링크를 추가했다. [다운로드 모음](downloads/README.md)
 - ZIP 무결성과 `godot-simulator/project.godot` 포함을 확인했다. 해당 프로젝트는 커밋 `9fb38f8`의 Godot 실습실을 기준으로 한다. 기존 2D 웹과 Windows 설치판 링크를 다운로드 안내에서 구분한다.
+- 저장소 README와 다운로드 안내에 Godot 4.8 공식 Windows 64비트 일반판과 다른 운영체제 링크를 추가했다. 공식 릴리스 페이지와 Windows ZIP 파일명을 확인했다. [Godot 4.8 공식 배포](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable)

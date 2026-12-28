@@ -3,6 +3,7 @@
 | 원하는 버전 | 받는 곳 |
 | --- | --- |
 | **최신 3D 실습실 · Godot 4.8** | **[3D 시뮬레이터 ZIP 다운로드](https://raw.githubusercontent.com/leemangi0923/HTML/main/downloads/task1-godot-4.8-latest.zip)** |
+| **Godot 4.8 편집기** | **[Windows 64비트 일반판 ZIP](https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip)** · [다른 운영체제](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) |
 | 기존 2D 웹 | [브라우저에서 실행](https://leemangi0923.github.io/HTML/) |
 | 기존 2D Windows 설치판 · v2.51.0 | [Windows 설치 파일](https://github.com/leemangi0923/HTML/releases/tag/v2.51.0) |
 

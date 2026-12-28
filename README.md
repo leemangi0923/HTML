@@ -2,9 +2,9 @@
 
 ## 다운로드
 
-**[최신 3D 시뮬레이터 ZIP 받기](https://raw.githubusercontent.com/leemangi0923/HTML/main/downloads/task1-godot-4.8-latest.zip)**
+**[최신 3D 시뮬레이터 ZIP 받기](https://raw.githubusercontent.com/leemangi0923/HTML/main/downloads/task1-godot-4.8-latest.zip)** · **[Godot 4.8 받기 · Windows 64비트](https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip)**
 
-압축을 풀고 **Godot 4.8**에서 `godot-simulator/project.godot`을 가져온 뒤 **F5**를 누르세요. [다운로드 모음](downloads/README.md) · [3D 조작 안내](godot-simulator/README.md) · [기존 2D 웹 실행](https://leemangi0923.github.io/HTML/)
+두 ZIP의 압축을 풀고 **Godot 4.8**에서 `godot-simulator/project.godot`을 가져온 뒤 **F5**를 누르세요. [다운로드 모음](downloads/README.md) · [Godot 4.8 공식 배포 페이지](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) · [3D 조작 안내](godot-simulator/README.md) · [기존 2D 웹 실행](https://leemangi0923.github.io/HTML/)
 
 ## 현재 개발 방향과 인수인계
 
