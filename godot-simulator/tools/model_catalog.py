@@ -158,18 +158,66 @@ def mcb_rocker(w):
     box((w / 2, 64.1, 50), (25.9, 5.9, 6.4), link, 1.2, segments=2)
 
 def fuse(profile, w, d):
+    resin = material("Fuse holder charcoal polymer", (.044, .052, .056), .53)
+    glass = material("Fuse glass tube", (.72, .78, .80), .10, alpha=.20)
+    cover = material("Fuse carrier clear polymer", (.66, .71, .74), .16, alpha=.16)
+    rim = material("Fuse carrier molded edge", (.61, .65, .67), .21, alpha=.38)
     electrical_base(w, d, 5)
-    case_from_data(profile, GRAPHITE)
     for index, x in enumerate((9, 27)):
-        box((x, 18.6, 40), (15, 25, 58), BLACK, 0.85)
-        group(f"Fuse_{index}", fuse_insert, x)
+        box((x, 11.65, d / 2), (17.25, 18.3, d - .28), BLACK, .88, segments=2)
+        tray = box((x, 25.9, 39.9), (16.65, 15.1, 55.7), resin, .72, segments=2)
+        cut(tray, box((x, 32.7, 37.5), (11.75, 14.7, 36.8), DARK, .55, segments=2))
+        box((x, 26.24, 37.5), (11.50, 1.37, 35.9), DARK, .48, segments=2)
+        for z in (24.55, 50.45):
+            fuse_contact_clip(x, z)
+        for z in (15.55, 63.56):
+            box((x, 33.91, z), (13.28, 1.55, 3.1), GRAPHITE, .40, segments=2)
+        face_text("250V 15A", x, 33.50, 60.23, 1.79, LABEL)
+        group(f"Fuse_{index}", fuse_insert, x, glass, cover, rim)
+    for port in profile["ports"]:
+        fuse_terminal(port, resin)
 
-def fuse_insert(x):
-    cylinder((x, 35.8, 39), 4.2, 30, GLASS, "z", .25)
-    for z in (25.5, 52.5):
-        cylinder((x, 35.8, z), 4.6, 4.7, STEEL, "z", .32)
-    box((x, 35.8, 39), (0.7, .7, 24), COPPER, .12)
-    box((x, 40.0, 61), (12.2, 6.5, 8), IVORY, .54)
+
+def fuse_contact_clip(x, z):
+    box((x, 28.45, z), (8.68, 3.5, 5.78), BRASS, .43, segments=2)
+    clip = box((x, 34.0, z), (10.45, 8.75, 4.18), STEEL, .48, segments=2)
+    cut(clip, cylinder((x, 35.55, z), 4.45, 6, DARK, "z", sides=20))
+    for side in (-1, 1):
+        tip = box((x + side * 4.41, 37.87, z), (1.1, .81, 4.02), STEEL, .23)
+        tip.rotation_euler.y = side * .18
+
+
+def fuse_terminal(port, resin):
+    x, y, z = port["contact_mm"]
+    _, mouth_y, mouth_z = port["mouth_mm"]
+    inward = port["insertion_axis"][2]
+    for side in (-1, 1):
+        box((x + side * 6.27, 24.1, z - .42 * inward),
+            (2.0, 11.5, 11.0), resin, .46, segments=2)
+    box((x, 24.3, z + 4.64 * inward), (11, 9.30, 1.58), resin, .42, segments=2)
+    terminal = box((x, 23.47, mouth_z + 2.49 * inward), (9.8, 5.4, 6.25), STEEL, .49, segments=2)
+    cut(terminal, cylinder((x, mouth_y, mouth_z + 2.49 * inward), 1.68, 7.4, DARK, "z", sides=16))
+    box((x, 25.40, z), (7.7, .71, 6.04), BRASS, .36, segments=2)
+    screw(x, y, z, 2.45, cross=True)
+    face_text(port["mark"], x, 29.02, z + 4.64 * inward, 1.69, LABEL)
+
+
+def fuse_insert(x, glass, cover, rim):
+    cylinder((x, 35.65, 37.5), 3.29, 26.4, glass, "z", .18, sides=24, segments=2)
+    for z in (24.68, 50.32):
+        cylinder((x, 35.65, z), 3.56, 4.35, STEEL, "z", .31, sides=24, segments=2)
+    box((x, 35.65, 37.5), (.43, .51, 22.2), STEEL, .13)
+    box((x, 41.68, 40.0), (15.45, .94, 51.4), cover, .43, segments=2)
+    for side in (-1, 1):
+        box((x + side * 7.17, 40.33, 39.91), (1.08, 3.54, 50.7), rim, .43, segments=2)
+        for z in (18.75, 56.2):
+            box((x + side * 6.50, 36.81, z), (1.8, 6.5, 3.05), rim, .37, segments=2)
+    for z in (15.4, 64.2):
+        box((x, 40.90, z), (15.2, 2.4, 2.04), rim, .37, segments=2)
+    box((x, 42.11, 61.12), (10.23, .72, 5.22), GRAPHITE, .37, segments=2)
+    for z in (56.8, 57.8):
+        box((x, 42.38, z), (8.45, .58, .46), rim, .18, segments=2)
+
 
 def smps_shield(w, hinge_z, inward):
     # Fold the cover back toward the nameplate so both the screw and inlet stay exposed.
@@ -904,7 +952,7 @@ for key, definition in DATA["types"].items():
     if only and key not in only:
         continue
     BUILD[key](definition, *definition["outline_mm"])
-    for port in ([] if key in {"relay", "timer", "xtb40", "xtb50", "tb"} else definition["ports"]):
+    for port in ([] if key in {"fuse", "relay", "timer", "xtb40", "xtb50", "tb"} else definition["ports"]):
         if port["tool"] == "lever":
             lever_cell(port)
         else:

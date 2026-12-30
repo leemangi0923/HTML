@@ -17,4 +17,6 @@ TB 40P 단자대의 나사, 전선 입구, 번호표와 투명 보호 커버를 
 
 T38N 타이머 다이얼과 분리 상태의 8핀 소켓을 개선했습니다. [실제 게임 화면](../docs/images/godot-timer-socket.jpg)
 
+FS1·FS2의 30mm 유리관 퓨즈, 투명 캐리어와 홀더 클립을 개선했습니다. [실제 게임 화면](../docs/images/godot-fuse-holder.jpg)
+
 이 폴더의 `task1-godot-v0.*.zip`은 이전 Godot 작업실 자료입니다.

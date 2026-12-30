@@ -40,7 +40,7 @@ func _run() -> void:
 		for key in catalog.entries[id].ports:
 			var hit := _ray_from_above(id, key)
 			_check(hit.get("device") == id and hit.get("pin") == key, "Catalog port ray selects %s.%s: %s" % [id, key, hit])
-	for id in ["MCB", "SMPS", "PLC", "SV", "XTB2", "TB", "R1", "T1"]:
+	for id in ["MCB", "SMPS", "PLC", "SV", "XTB2", "TB", "R1", "T1", "FS1"]:
 		_check_front_access(id)
 
 	var probes := [
@@ -204,7 +204,7 @@ func _check_front_access(id: String) -> void:
 		var to := contact + Vector3.UP * 0.0014
 		_check(not _segment_hits_mesh(from, to, triangles),
 			"%s.%s has clear access from the front" % [id, key])
-		if entry.kind in ["tb", "relay", "timer"]:
+		if entry.kind in ["tb", "relay", "timer", "fuse"]:
 			var values: Array = entry.ports[key].mouth_mm
 			var mouth := Vector3(values[0], values[1], values[2]) * .001
 			var inward := Vector3.BACK * float(entry.ports[key].insertion_axis[2])

@@ -143,6 +143,13 @@ func _build_catalog() -> void:
 		if kind == "relay":
 			var insert: Node3D = instance.get_node("Insert")
 			_model_text(insert, id, insert.to_local(instance.to_global(RELAY_NAMEPLATE)), 2.6, Color("#16242f"))
+		elif kind == "fuse":
+			var fuse_rating := "5A" if id == "FS1" else "3A"
+			var fuse_ink := Color("#ffd34d") if id == "FS1" else Color("#9ce2ff")
+			for pole in range(2):
+				var insert: Node3D = instance.get_node("Fuse_%d" % pole)
+				var label: Vector3 = Vector3(9 + 18 * pole, 42.49, 61.12) * MM
+				_model_text(insert, fuse_rating, insert.to_local(instance.to_global(label)), 3.17, fuse_ink)
 	loaded = true
 	_setup_plc_lids()
 	work.setup(plate, panel_model, entries, data.frames, work_card)
@@ -366,7 +373,7 @@ func _build_pin_labels() -> void:
 	var entry: Dictionary = entries[selected_device]
 	pin_labels.reparent(entry.anchor, false)
 	pin_labels.transform = Transform3D.IDENTITY
-	if entry.kind in ["tb", "relay", "timer"]:
+	if entry.kind in ["tb", "relay", "timer", "fuse"]:
 		return # These meshes carry permanent terminal markings.
 	var label_color := Color("#23313c") if entry.kind in ["mcb", "xtb40", "xtb50"] else Color("#edf3f7")
 	for port: Dictionary in entry.ports.values():

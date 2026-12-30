@@ -68,14 +68,24 @@ func _run() -> void:
 	await _capture("diagnosis")
 	_key(KEY_P)
 	work._select("insert")
+	var holder_left: Node3D = work.inserts.FS1_0
+	var holder_right: Node3D = work.inserts.FS1_1
+	var rating: Label3D = holder_left.find_children("*", "Label3D", true, false)[0]
+	var other_rating: Label3D = work.inserts.FS2_0.find_children("*", "Label3D", true, false)[0]
+	_check(rating.text == "5A" and other_rating.text == "3A", "Installed fuse carriers show the circuit ratings")
+	_check(work.markers.burnt_FS1_0.is_visible_in_tree(), "The failed pole shows the scorch mark")
 	var rect: Rect2 = work.device_rects.FS1
 	var local := Vector3(rect.position.x + 9, 0.0, rect.get_center().y) * .001
 	var pixel: Vector2 = app.catalog.camera.unproject_position(app.catalog.plate.to_global(local))
 	_click(pixel)
 	_check(not work.state.get("burnt_FS1_0", false) and not work.state.insert_FS1_0,
 		"The public fuse tool removes the burnt fuse and its damage state")
+	_check(not holder_left.is_visible_in_tree() and not rating.is_visible_in_tree()
+		and holder_right.is_visible_in_tree() and not work.markers.burnt_FS1_0.is_visible_in_tree(),
+		"Removing one carrier empties only that pole and removes its rating and scorch mark")
 	_click(pixel)
-	_check(work.state.insert_FS1_0 and not work.state.get("burnt_FS1_0", false), "The fuse tool installs a healthy replacement")
+	_check(work.state.insert_FS1_0 and holder_left.is_visible_in_tree()
+		and not work.state.get("burnt_FS1_0", false), "The fuse tool installs a healthy replacement")
 	_key(KEY_I)
 	session.judge()
 	_check(session.run.solved and session.run.attempts == 2 and session.cleared.has("0"), "A repaired board passes and saves the completion")

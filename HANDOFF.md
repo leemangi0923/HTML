@@ -429,3 +429,10 @@
 - `godot-simulator/tools/model_catalog.py -- timer`로 타이머 세트 메시를 만들었다. 모듈을 분리하면 소켓의 원형 8핀 접점, 가운데 키 홈, 파란 고정 클립이 드러난다. 40×72mm 배치와 과제 단자 8개의 ID 및 좌표를 사용한다.
 - Godot 4.8 Linux Compatibility 1280×720에서 장착·분리와 소켓 정면을 확인했다. `tests/phase_three.gd`의 나사·전선 입구 접근과 `tests/equipment_work.gd`의 타이머 탈착·기존 배선 검사를 통과했다. 학교 장비의 정확한 모델 접미사와 치수는 실측 대조 항목이다. [실제 게임 화면](docs/images/godot-timer-socket.jpg)
 - 최신 다운로드 ZIP과 안내를 갱신한다. [최신 다운로드](downloads/README.md)
+
+## 퓨즈와 2극 홀더 외형
+
+- 기존 웹의 2극 홀더를 기준으로 30mm 유리관, 금속 캡, 내부 퓨즈선, 투명 캐리어와 고정 클립을 모델링했다. FS1은 5A, FS2는 3A가 캐리어에 표시되며, 극마다 유리관과 캐리어를 함께 탈착한다. 실제 제조사와 홀더 세부 치수는 실물 대조가 남아 있다.
+- `godot-simulator/tools/model_catalog.py -- fuse`에서 장착·분리용 모델을 만들고 `device_inspection.gd`에서 정격 표기를 캐리어의 자식으로 붙였다. 36×80mm 외곽과 단자 ID·배선 좌표는 기존 카탈로그와 같다.
+- Godot 4.8 Linux Compatibility 1280×720에서 두 극 장착, 한 극 분리, 두 극 분리 상태를 캡처했다. `phase_three.gd`로 나사·전선 입구 접근을, `task_faults.gd`로 5A 고장 퓨즈의 표시·탈착·교체와 회로 복구를 확인했다. [실제 게임 화면](docs/images/godot-fuse-holder.jpg)
+- 최신 다운로드 ZIP과 안내를 갱신한다. [최신 다운로드](downloads/README.md)
