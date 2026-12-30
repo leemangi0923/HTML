@@ -366,13 +366,7 @@ func _build_pin_labels() -> void:
 	pin_labels.reparent(entry.anchor, false)
 	pin_labels.transform = Transform3D.IDENTITY
 	if entry.kind == "tb":
-		for i in range(40):
-			var key := "%d.t" % (i + 1)
-			var port: Dictionary = entry.ports[key]
-			var anchor := Vector3(port.contact_mm[0], 15.60, 21) * MM
-			var print_mark: String = str(i + 1) if port.mark == key else "%d %s" % [i + 1, port.mark]
-			_model_text(pin_labels, print_mark, anchor, 2.55, Color("#182731"))
-		return
+		return # The catalog mesh carries the permanent marker strip.
 	var label_color := Color("#23313c") if entry.kind in ["mcb", "xtb40", "xtb50"] else Color("#edf3f7")
 	for port: Dictionary in entry.ports.values():
 		var at := _meters(port.contact_mm)

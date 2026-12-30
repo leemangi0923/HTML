@@ -100,9 +100,7 @@ func setup(at: Node3D, panel_model: Node3D, devices: Dictionary, frames: Array, 
 			Vector2(size[0], size[1]))
 		_register_inserts(id, entry)
 	var terminal_strip: Node3D = entries.TB.anchor
-	tb_cover = TaskEquipmentMesh.block(terminal_strip, Vector3(.174, .028, .021),
-		Vector3(.350, .004, .042), Color("#8caeba72"))
-	tb_cover.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tb_cover = terminal_strip.get_node("TbCover")
 	tb_cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_build_stoppers()
 	_build_markers()

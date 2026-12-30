@@ -38,7 +38,7 @@ def export(key):
     groups = {}
     for obj in bpy.context.scene.objects:
         if obj.name.startswith(("Frame_", "Cover_", "Fuse_", "Insert", "Rocker", "DrillBlank_", "CordPlug", "PlcCover", "PlcFlap",
-                                "FrameBlank_", "SheetBlank_", "Junction_", "FrameBolt_", "XtbLid")):
+                                "FrameBlank_", "SheetBlank_", "Junction_", "FrameBolt_", "XtbLid", "TbCover")):
             continue
         groups.setdefault(obj.data.materials[0].name, []).append(obj)
     for mat_name, objects in groups.items():
@@ -537,13 +537,55 @@ def xtb50_lid(profile, w, clear_lid, ink):
 
 
 def tb(profile, w, d):
-    electrical_base(w, d, 6)
-    for i in range(40):
-        x = 6.3 + i * 8.6
-        box((x - 4.14, 9.25, 21), (.75, 17.0, 40.3), BLACK, .20, segments=1)
-        label_plate(x, 15.23, 21, 7.3, 8.0)
-        box((x, 7.5, 21), (7.6, 14.7, 10.0), GRAPHITE, .31, segments=1)
-    box((w - 3.6, 9.5, 21), (1.05, 17, 40.3), BLACK, .23)
+    resin = material("TB charcoal insulation", (.031, .038, .042), .54)
+    seat = material("TB recessed phenolic", (.018, .023, .026), .67)
+    paper = material("TB ivory marker paper", (.79, .79, .73), .72)
+    box((w / 2, 3.1, d / 2), (w, 6.2, d), resin, .74, segments=2)
+    box((w / 2, 7.55, d / 2), (w - 2.4, 4.8, d - 1.1), seat, .48, segments=2)
+    box((w / 2, 11.72, d / 2), (w - 3, 6.8, 11.4), resin, .54, segments=2)
+
+    for port in profile["ports"]:
+        tb_terminal(port)
+        if not port["key"].endswith(".t"):
+            continue
+        number = port["key"].split(".")[0]
+        x = port["contact_mm"][0]
+        box((x - 4.3, 12.8, d / 2), (.91, 9.8, d - 1.9), resin, .28, segments=2)
+        box((x, 15.41, d / 2), (7.36, .54, 10.55), paper, .21, segments=2)
+        if port["mark"] == port["key"]:
+            face_text(number, x, 15.70, d / 2, 3.15, DARK)
+        else:
+            face_text(number, x, 15.70, 18.42, 2.06, GRAPHITE)
+            face_text(port["mark"], x, 15.70, 22.76, 3.18, DARK)
+    box((w - 2, 12.8, d / 2), (.91, 9.8, d - 1.9), resin, .28, segments=2)
+    for x in (1, w - 1):
+        box((x, 10.05, d / 2), (2, 14.7, d - 1.05), resin, .47, segments=2)
+        box((x, 20.8, d / 2), (2, 7.1, 11.4), resin, .42, segments=2)
+    group("TbCover", tb_cover, w, d)
+
+
+def tb_terminal(port):
+    x, screw_y, z = port["contact_mm"]
+    _, mouth_y, mouth_z = port["mouth_mm"]
+    inward = port["insertion_axis"][2]
+    throat_z = mouth_z + 2.75 * inward
+    box((x, 10.2, throat_z), (5.9, .97, 6.6), BRASS, .24, segments=2)
+    clamp = box((x, 12.5, throat_z), (5.6, 4.25, 6.0), STEEL, .37, segments=2)
+    cut(clamp, cylinder((x, mouth_y, throat_z), 1.56, 6.6, DARK, "z", sides=14))
+    box((x, 14.08, z + inward * .52), (5.45, .76, 7.15), STEEL, .35, segments=2)
+    screw(x, screw_y, z, 1.94, cross=True)
+
+
+def tb_cover(w, d):
+    shield = material("TB transparent cover", (.64, .69, .73), .15, alpha=.17)
+    edge = material("TB cover molded edges", (.52, .62, .67), .23, alpha=.38)
+    box((w / 2, 28.7, d / 2), (w + 1.45, 1.45, d - .2), shield, .49, segments=2)
+    for z in (1, d - 1):
+        box((w / 2, 27.7, z), (w + 1.2, 2.7, 1.6), edge, .46, segments=2)
+    for x in (.8, w - .8):
+        box((x, 27.3, d / 2), (2.05, 3.9, d - .2), edge, .49, segments=2)
+        box((x, 25.6, d / 2), (2.9, 1.5, 8.5), edge, .36, segments=2)
+
 
 def servo_shell(w, d, housing):
     electrical_base(w, d, 5)
@@ -719,7 +761,7 @@ for key, definition in DATA["types"].items():
     if only and key not in only:
         continue
     BUILD[key](definition, *definition["outline_mm"])
-    for port in ([] if key in {"xtb40", "xtb50"} else definition["ports"]):
+    for port in ([] if key in {"xtb40", "xtb50", "tb"} else definition["ports"]):
         if port["tool"] == "lever":
             lever_cell(port)
         else:

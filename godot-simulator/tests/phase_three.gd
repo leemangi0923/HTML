@@ -40,7 +40,7 @@ func _run() -> void:
 		for key in catalog.entries[id].ports:
 			var hit := _ray_from_above(id, key)
 			_check(hit.get("device") == id and hit.get("pin") == key, "Catalog port ray selects %s.%s: %s" % [id, key, hit])
-	for id in ["MCB", "SMPS", "PLC", "SV", "XTB2"]:
+	for id in ["MCB", "SMPS", "PLC", "SV", "XTB2", "TB"]:
 		_check_front_access(id)
 
 	var probes := [
@@ -190,6 +190,8 @@ func _check_front_access(id: String) -> void:
 	var triangles := PackedVector3Array()
 	for node in anchor.find_children("*", "MeshInstance3D", true, false):
 		var geometry := node as MeshInstance3D
+		if not geometry.is_visible_in_tree():
+			continue
 		var to_device := anchor.global_transform.affine_inverse() * geometry.global_transform
 		for vertex in geometry.mesh.get_faces():
 			triangles.append(to_device * vertex)
@@ -200,10 +202,20 @@ func _check_front_access(id: String) -> void:
 		# Leave room for the screw well rim or the face around a lever-type inlet.
 		var from := contact + Vector3.UP * 0.025
 		var to := contact + Vector3.UP * 0.0014
-		for i in range(0, triangles.size(), 3):
-			if Geometry3D.segment_intersects_triangle(from, to, triangles[i], triangles[i + 1], triangles[i + 2]) != null:
-				_check(false, "%s.%s has a mesh blocking access from the front" % [id, key])
-				break
+		_check(not _segment_hits_mesh(from, to, triangles),
+			"%s.%s has clear access from the front" % [id, key])
+		if id == "TB":
+			var values: Array = entry.ports[key].mouth_mm
+			var mouth := Vector3(values[0], values[1], values[2]) * .001
+			var inward := Vector3.BACK * float(entry.ports[key].insertion_axis[2])
+			_check(not _segment_hits_mesh(mouth - inward * .003, mouth + inward * .002, triangles),
+				"TB.%s has an open wire inlet at its defined mouth" % key)
+
+func _segment_hits_mesh(from: Vector3, to: Vector3, triangles: PackedVector3Array) -> bool:
+	for i in range(0, triangles.size(), 3):
+		if Geometry3D.segment_intersects_triangle(from, to, triangles[i], triangles[i + 1], triangles[i + 2]) != null:
+			return true
+	return false
 
 func _ray_from_above(id: String, key: String) -> Dictionary:
 	catalog.camera.target = catalog.to_local(catalog.contact_global(id, key))

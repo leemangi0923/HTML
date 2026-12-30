@@ -408,3 +408,10 @@
 - Sculta까지 반영한 Godot 4.8 프로젝트 ZIP을 `downloads/task1-godot-4.8-latest.zip`에 두고, 저장소 README 맨 위와 다운로드 안내에 직접 받기 링크를 추가했다. [다운로드 모음](downloads/README.md)
 - ZIP 무결성과 `godot-simulator/project.godot` 포함을 확인했다. 해당 프로젝트는 커밋 `9fb38f8`의 Godot 실습실을 기준으로 한다. 기존 2D 웹과 Windows 설치판 링크를 다운로드 안내에서 구분한다.
 - 저장소 README와 다운로드 안내에 Godot 4.8 공식 Windows 64비트 일반판과 다른 운영체제 링크를 추가했다. 공식 릴리스 페이지와 Windows ZIP 파일명을 확인했다. [Godot 4.8 공식 배포](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable)
+
+## TB 40P 단자대 외형
+
+- 기존 10P·20P 사진 기반 자료를 40P에 적용했다. 검정 절연 칸막이, 황동 받침, 은색 조임판과 십자 나사, 1~40번 견출지와 기존 과제 기호를 모델에 넣었다. 기존 348×42mm 외곽, 8.6mm 피치, 위·아래 80개 접점과 전선 입구 좌표를 사용한다. 학교 40P의 정확한 모델명과 높이·깊이는 실물 자료로 대조할 항목이다. [기존 참고 화면](https://github.com/leemangi0923/HTML/blob/main/docs/operator-terminal-depth.md)
+- `godot-simulator/tools/model_catalog.py -- tb`로 메시를 생성했다. `device_inspection.gd`에서 메시에 들어간 견출지를 표시하고 `panel_work.gd`에서 기존 보호 커버 공구를 새 투명 커버 메시에 연결했다.
+- Godot 4.8 Linux Compatibility 1280×720에서 덮개를 벗긴 화면, 덮개를 씌운 화면과 입구 확대를 확인했다. `tests/phase_three.gd`의 나사 정면 접근과 전선 입구 80점 검사, `tests/equipment_work.gd`의 보호 커버·배선 검사가 통과했다. [Godot 실행 화면](docs/images/godot-tb40p.jpg)
+- 최신 다운로드 ZIP과 안내를 갱신한다. 다음 외형 대조 후보는 릴레이와 소켓이다. [최신 다운로드](downloads/README.md)
