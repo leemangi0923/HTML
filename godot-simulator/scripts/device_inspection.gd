@@ -19,7 +19,7 @@ const XTB_LID_GEOMETRY := {
 	"xtb50": {"hinge_mm": Vector3(0, 20.2, 3.5), "center_mm": Vector2(20.2, 27.45),
 		"size_mm": Vector3(4.0, 1.85, 28.1), "open_degrees": -97.0},
 }
-const RELAY_NAMEPLATE := Vector3(15.5, 33.47, 48) * MM
+const RELAY_NAMEPLATE := Vector3(24.05, 33.53, 53.89) * MM
 
 var plate := Node3D.new()
 var work := TaskPanelWork.new()
@@ -141,7 +141,8 @@ func _build_catalog() -> void:
 		var label_at := Vector3(definition.outline_mm[0] * 0.5, 0.17, -5.6) * MM
 		_model_text(instance, id, label_at, 5.7, Color("#1d2a34"))
 		if kind == "relay":
-			_model_text(instance, id, RELAY_NAMEPLATE, 4.1, Color("#16242f"))
+			var insert: Node3D = instance.get_node("Insert")
+			_model_text(insert, id, insert.to_local(instance.to_global(RELAY_NAMEPLATE)), 2.6, Color("#16242f"))
 	loaded = true
 	_setup_plc_lids()
 	work.setup(plate, panel_model, entries, data.frames, work_card)
@@ -365,8 +366,8 @@ func _build_pin_labels() -> void:
 	var entry: Dictionary = entries[selected_device]
 	pin_labels.reparent(entry.anchor, false)
 	pin_labels.transform = Transform3D.IDENTITY
-	if entry.kind == "tb":
-		return # The catalog mesh carries the permanent marker strip.
+	if entry.kind in ["tb", "relay"]:
+		return # These meshes carry permanent terminal markings.
 	var label_color := Color("#23313c") if entry.kind in ["mcb", "xtb40", "xtb50"] else Color("#edf3f7")
 	for port: Dictionary in entry.ports.values():
 		var at := _meters(port.contact_mm)

@@ -92,6 +92,18 @@ func _run() -> void:
 			position.x += -5.0 if split[1] == "0" else 5.0
 		work.apply_tool("insert", position)
 	_check(work.equipment_installed(), "All devices, stoppers and inserts are fitted")
+	var relay_at: Vector2 = work.device_rects.R1.get_center()
+	var relay_contact: Vector3 = app.catalog.contact_global("R1", "13")
+	var relay_insert: Node3D = work.inserts.R1
+	var relay_label: Label3D = relay_insert.find_children("*", "Label3D", true, false)[0]
+	work.apply_tool("insert", relay_at)
+	_check(not relay_insert.is_visible_in_tree() and not relay_label.is_visible_in_tree(),
+		"Removing the relay reveals the socket and removes the attached nameplate label")
+	_check(app.catalog.contact_global("R1", "13") == relay_contact and app.catalog.entries.R1.anchor.visible,
+		"Relay removal keeps the socket installed at the same wiring locations")
+	work.apply_tool("insert", relay_at)
+	_check(relay_insert.is_visible_in_tree() and relay_label.is_visible_in_tree() and work.equipment_installed(),
+		"Reinserting the relay restores the module and its label")
 	for i in range(6):
 		work.apply_tool("cover", work.frame_rects[i].get_center())
 	_check(work.model.get_node("Cover_0").visible, "Duct covers are separate visual parts")

@@ -40,7 +40,7 @@ func _run() -> void:
 		for key in catalog.entries[id].ports:
 			var hit := _ray_from_above(id, key)
 			_check(hit.get("device") == id and hit.get("pin") == key, "Catalog port ray selects %s.%s: %s" % [id, key, hit])
-	for id in ["MCB", "SMPS", "PLC", "SV", "XTB2", "TB"]:
+	for id in ["MCB", "SMPS", "PLC", "SV", "XTB2", "TB", "R1"]:
 		_check_front_access(id)
 
 	var probes := [
@@ -204,12 +204,13 @@ func _check_front_access(id: String) -> void:
 		var to := contact + Vector3.UP * 0.0014
 		_check(not _segment_hits_mesh(from, to, triangles),
 			"%s.%s has clear access from the front" % [id, key])
-		if id == "TB":
+		if entry.kind in ["tb", "relay"]:
 			var values: Array = entry.ports[key].mouth_mm
 			var mouth := Vector3(values[0], values[1], values[2]) * .001
 			var inward := Vector3.BACK * float(entry.ports[key].insertion_axis[2])
-			_check(not _segment_hits_mesh(mouth - inward * .003, mouth + inward * .002, triangles),
-				"TB.%s has an open wire inlet at its defined mouth" % key)
+			var approach := .001 if entry.kind == "relay" else .003
+			_check(not _segment_hits_mesh(mouth - inward * approach, mouth + inward * .002, triangles),
+				"%s.%s has an open wire inlet at its defined mouth" % [id, key])
 
 func _segment_hits_mesh(from: Vector3, to: Vector3, triangles: PackedVector3Array) -> bool:
 	for i in range(0, triangles.size(), 3):

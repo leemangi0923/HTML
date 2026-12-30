@@ -322,23 +322,83 @@ def pos(profile, w, d):
         box((20, y, 14), (.035, .24, length), GRAPHITE)
     box((w / 2, 1.25, 30), (14, 2.5, 12), GRAPHITE, .45)
 
-def relay(profile, w, d):
-    electrical_base(w, d, 6)
-    box((w / 2, 13.6, 37.5), (26, 9.0, 40), BLACK, 1.0)
-    group("Insert", relay_insert, profile, w)
+RELAY_PIN_ROWS = ((27, (8, 13.5, 19, 24.5)), (34, (8, 13.5, 19, 24.5)),
+                  (41, (8, 13.5, 19, 24.5)), (48, (8, 24.5)))
 
-def relay_insert(profile, w):
-    for x in (6, 12.4, 18.6, 25):
-        box((x, 22.4, 24.5), (2.5, 10, 2.1), BRASS, .20)
-        box((x, 27.5, 28.6), (2.5, .75, 7.5), BRASS, .14)
-    cylinder((15.5, 25, 41), 5.8, 17, COPPER, "x", .45)
-    for x in (6.4, 24.6):
-        cylinder((x, 25, 41), 6.2, 1.2, GRAPHITE, "x", .27)
-    for i in range(16):
-        cylinder((8 + i * .96, 25, 41), 5.95, .30, COPPER, "x", .09, sides=16)
-    case_from_data(profile, GLASS)
-    label_plate(w / 2, 33.2, 48, 21, 9)
-    cylinder((23.2, 33.5, 36), 1.32, 1.02, AMBER, bevel=.13)
+
+def relay(profile, w, d):
+    socket = material("Relay socket molded charcoal", (.049, .062, .070), .55)
+    terminal_ink = material("Relay yellow terminal print", (.83, .57, .080), .65)
+    electrical_base(w, d, 5.8)
+    base = box((w / 2, 13.1, 37.5), (26, 8, 40), socket, .85, segments=2)
+    cut(base, box((w / 2, 16.9, 37.5), (23.7, 9.3, 35.9), DARK, .63, segments=2))
+    tray = box((w / 2, 13.12, 37.5), (23.35, 2.2, 35.5), GRAPHITE, .51, segments=2)
+    for z, row in RELAY_PIN_ROWS:
+        for x in row:
+            cut(tray, box((x, 13.12, z), (1.72, 4.1, 3.34), DARK, .22, segments=2))
+            box((x + .66, 12.75, z), (.32, 1.48, 2.55), BRASS, .10, segments=1)
+    cut(tray, cylinder((w / 2, 13.12, 52.5), 1.55, 4.1, DARK, sides=16))
+    face_text("KH-RS-14M", w / 2, 14.25, 22.25, 2.1)
+    for x in (2.42, w - 2.42):
+        for z in (19.35, 55.65):
+            box((x, 16.55, z), (2.05, 3.05, 4.6), socket, .4, segments=2)
+
+    for port in profile["ports"]:
+        relay_terminal(port, socket, terminal_ink)
+    group("Insert", relay_insert, w)
+
+
+def relay_terminal(port, socket, ink):
+    x, screw_y, z = port["contact_mm"]
+    _, mouth_y, mouth_z = port["mouth_mm"]
+    inward = port["insertion_axis"][2]
+    for side in (-1, 1):
+        box((x + side * 3.10, 10.30, z - .22 * inward),
+            (.88, 7.58, 7.62), socket, .28, segments=2)
+    box((x, 10.65, z + 3.23 * inward), (5.45, 6.65, 1.05), socket, .27, segments=2)
+    clamp = box((x, 9.47, z - 1.45 * inward), (4.75, 4.75, 4.9), STEEL, .36, segments=2)
+    cut(clamp, cylinder((x, mouth_y, z - 1.45 * inward), 1.23, 5.55, DARK, "z", sides=14))
+    box((x, 11.26, z), (4.25, .61, 4.75), BRASS, .31, segments=2)
+    screw(x, screw_y, z, 1.56, cross=True)
+    face_text(port["mark"], x, 14.02, z + 3.22 * inward, 1.51, ink)
+
+
+def relay_insert(w):
+    transparent = material("Relay clear polycarbonate", (.67, .74, .76), .13, alpha=.19)
+    edge = material("Relay clear case rim", (.59, .68, .71), .19, alpha=.34)
+    coil_bobbin = material("Relay ivory coil bobbin", (.66, .57, .44), .51)
+    center = w / 2
+    box((center, 18.15, 37.5), (25.9, 2.5, 38.75), BLACK, .72, segments=2)
+    for z, row in RELAY_PIN_ROWS:
+        for x in row:
+            box((x, 15.27, z), (.68, 4.40, 2.06), BRASS, .13, segments=2)
+    cylinder((center, 15.43, 52.5), 1.02, 4, GRAPHITE, bevel=.12, sides=12)
+    shell = box((center, 25.88, 37.5), (26.5, 14.86, 39.4), transparent, 1.0, segments=3)
+    cut(shell, box((center, 23.32, 37.5), (24.95, 18.15, 37.8), DARK, .65, segments=2))
+    for x in (2.36, w - 2.36):
+        box((x, 19.42, 37.5), (1.0, 1.09, 35.25), edge, .32)
+        for z in (21.38, 53.68):
+            box((x, 22.10, z), (1.15, 4.8, 2.1), edge, .4, segments=2)
+    box((center, 24.30, 24.75), (22.8, 9.14, 9.55), GRAPHITE, .62, segments=2)
+    for x in (6.7, 12.55, 18.4, 24.25):
+        box((x, 25.0, 25.55), (2.2, 6.81, 7.22), BRASS, .22, segments=2)
+        leaf = box((x, 28.94, 26.0), (1.64, .51, 6.57), BRASS, .17)
+        leaf.rotation_euler.x = .19
+        cylinder((x, 29.55, 28), .72, .65, STEEL, bevel=.12, sides=12)
+    cylinder((center, 24.75, 37.45), 5.65, 17.6, COPPER, "x", .33)
+    for side in (-1, 1):
+        cylinder((center + side * 9.25, 24.75, 37.45), 6.15, 1.44,
+                 coil_bobbin, "x", .32, sides=20, segments=2)
+    for turn in range(18):
+        cylinder((center + (turn - 8.5) * .91, 24.75, 37.45), 5.73, .40,
+                 COPPER, "x", .09, sides=16, segments=1)
+    box((center, 25.2, 47.25), (20.5, 6.35, 5.45), PLATE, .47)
+    label_plate(center, 33.28, 49.95, 23.25, 12.85)
+    face_text("KACON", center, 33.52, 45.93, 2.45, GRAPHITE)
+    face_text("HR705-4PL", center, 33.52, 49.5, 2.35, DARK)
+    face_text("DC24V", 11.0, 33.52, 53.89, 2.0, DARK)
+    cylinder((5.45, 32.85, 53.70), .93, .94, RED, bevel=.13, sides=14)
+
 
 def timer(profile, w, d):
     electrical_base(w, d, 7)
@@ -761,7 +821,7 @@ for key, definition in DATA["types"].items():
     if only and key not in only:
         continue
     BUILD[key](definition, *definition["outline_mm"])
-    for port in ([] if key in {"xtb40", "xtb50", "tb"} else definition["ports"]):
+    for port in ([] if key in {"relay", "xtb40", "xtb50", "tb"} else definition["ports"]):
         if port["tool"] == "lever":
             lever_cell(port)
         else:

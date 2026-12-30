@@ -415,3 +415,10 @@
 - `godot-simulator/tools/model_catalog.py -- tb`로 메시를 생성했다. `device_inspection.gd`에서 메시에 들어간 견출지를 표시하고 `panel_work.gd`에서 기존 보호 커버 공구를 새 투명 커버 메시에 연결했다.
 - Godot 4.8 Linux Compatibility 1280×720에서 덮개를 벗긴 화면, 덮개를 씌운 화면과 입구 확대를 확인했다. `tests/phase_three.gd`의 나사 정면 접근과 전선 입구 80점 검사, `tests/equipment_work.gd`의 보호 커버·배선 검사가 통과했다. [Godot 실행 화면](docs/images/godot-tb40p.jpg)
 - 최신 다운로드 ZIP과 안내를 갱신한다. 다음 외형 대조 후보는 릴레이와 소켓이다. [최신 다운로드](downloads/README.md)
+
+## 릴레이와 14핀 소켓 외형
+
+- 기존 웹에 기록된 KACON HR705-4PL·KOINO KH-RS-14M 자료를 바탕으로 투명 케이스, 구리 코일, 내부 접점과 탈착 핀을 구성했다. 빈 소켓의 14개 슬롯, 소켓 번호, 은색 나사와 전선 입구는 별도 메시로 모델링했다. 학교 장비의 높이와 핀 홈 실측은 남아 있다.
+- `godot-simulator/tools/model_catalog.py -- relay`로 카탈로그 모델을 생성했다. `device_inspection.gd`에서 R1~R6 표기를 탈착되는 모듈에 붙였다. 31×75mm 배치와 14개 과제 단자 좌표는 그대로 사용한다.
+- Godot 4.8 Linux Compatibility에서 삽입 상태, 빈 소켓과 소켓 정면을 비교했다. `phase_three.gd`의 나사 정면 접근·전선 입구, `equipment_work.gd`의 분리·재삽입 및 기존 배선 검사가 통과했다. [실제 게임 화면](docs/images/godot-relay-socket.jpg)
+- 최신 ZIP과 다운로드 안내에 반영한다. [최신 다운로드](downloads/README.md)
