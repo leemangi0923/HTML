@@ -13,7 +13,12 @@ const DEVICE_LAYER := 16
 const TERMINAL_LAYER := 8
 const ACCENT := TaskWorkshopTheme.AMBER
 const INLET := Color("#7be6c9")
-const XTB_HINGE := Vector3(0, 16.5, 14.6) * MM
+const XTB_LID_GEOMETRY := {
+	"xtb40": {"hinge_mm": Vector3(0, 16.5, 14.6), "center_mm": Vector2(16.65, 28.9),
+		"size_mm": Vector3(4.5, 1.8, 28.6), "open_degrees": -118.0},
+	"xtb50": {"hinge_mm": Vector3(0, 20.2, 3.5), "center_mm": Vector2(20.2, 27.45),
+		"size_mm": Vector3(4.0, 1.85, 28.1), "open_degrees": -97.0},
+}
 const RELAY_NAMEPLATE := Vector3(15.5, 33.47, 48) * MM
 
 var plate := Node3D.new()
@@ -224,9 +229,13 @@ func _setup_xtb_lid(id: String) -> void:
 	var entry: Dictionary = entries[id]
 	var cover: Node3D = entry.anchor.get_node("XtbLid")
 	var width: float = entry.definition.outline_mm[0]
-	var shape := _box_shape(entry.occluder, Vector3(width * .5, 16.65, 28.9) * MM,
-		Vector3(width - 4.5, 1.8, 28.6) * MM)
-	xtb_lids[id] = {"cover": cover, "closed_pose": cover.transform, "shape": shape, "open": false}
+	var geometry: Dictionary = XTB_LID_GEOMETRY[entry.kind]
+	var center: Vector2 = geometry.center_mm
+	var size: Vector3 = geometry.size_mm
+	var shape := _box_shape(entry.occluder, Vector3(width * .5, center.x, center.y) * MM,
+		Vector3(width - size.x, size.y, size.z) * MM)
+	xtb_lids[id] = {"cover": cover, "closed_pose": cover.transform, "shape": shape, "open": false,
+		"hinge": geometry.hinge_mm * MM, "open_angle": deg_to_rad(geometry.open_degrees)}
 	set_xtb_lid(id, true)
 
 func _open_xtb_lids() -> void:
@@ -236,8 +245,8 @@ func _open_xtb_lids() -> void:
 func set_xtb_lid(id: String, open: bool) -> void:
 	var lid: Dictionary = xtb_lids[id]
 	lid.open = open
-	var angle := deg_to_rad(-118.0) if open else 0.0
-	lid.cover.transform = _hinged(lid.closed_pose, XTB_HINGE, Vector3.RIGHT, angle)
+	var angle: float = lid.open_angle if open else 0.0
+	lid.cover.transform = _hinged(lid.closed_pose, lid.hinge, Vector3.RIGHT, angle)
 	lid.shape.disabled = open
 	if selected_device == id:
 		pin_list.disabled = not open

@@ -40,7 +40,7 @@ func _run() -> void:
 		for key in catalog.entries[id].ports:
 			var hit := _ray_from_above(id, key)
 			_check(hit.get("device") == id and hit.get("pin") == key, "Catalog port ray selects %s.%s: %s" % [id, key, hit])
-	for id in ["MCB", "SMPS", "PLC", "SV"]:
+	for id in ["MCB", "SMPS", "PLC", "SV", "XTB2"]:
 		_check_front_access(id)
 
 	var probes := [

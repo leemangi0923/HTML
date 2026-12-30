@@ -434,6 +434,108 @@ def xtb_lid(profile, w):
         inner.rotation_euler.x = math.pi
 
 
+XTB50_NOTES = {
+    "B2": "Z0", "B5": "FR-", "B6": "RP-", "B9": "-", "B10": "-", "B12": "-", "B25": "+",
+    "A3": "/Z0", "A5": "FR+", "A6": "RP+", "A10": "-", "A24": "-",
+}
+
+
+def xtb50(profile, w, d):
+    resin = material("XTB50 warm gray molding", (.55, .54, .49), .57)
+    recess = material("XTB50 recessed gray", (.29, .28, .25), .66)
+    latch = material("XTB50 yellow DIN release", (.94, .49, .014), .38)
+    clear_lid = material("XTB50 clear cover", (.72, .73, .75), .15, alpha=.20)
+    ink = material("XTB50 label ink", (.165, .156, .143), .72)
+
+    box((w / 2, 3.9, d / 2), (w, 7.8, d), resin, 1.05, segments=2)
+    # The single connector pocket interrupts the rear shoulders and opens toward the terminals.
+    deck = box((w / 2, 13.25, 8.1), (w - 1, 12.5, 16.2), resin, .95, segments=2)
+    cut(deck, box((w / 2, 16.6, 10.2), (83, 16, 17.6), DARK, 2.4, segments=2))
+    for x in (11, w - 11):
+        cut(deck, cylinder((x, 18.1, 11.1), 2.6, 6.6, DARK, sides=18))
+        box((x, 15, 11.1), (4.5, .27, 4.7), recess, .9)
+    face_text("XTB-50H", 24, 19.53, 4.1, 2.5, ink)
+
+    for x in (1.45, w - 1.45):
+        box((x, 10.4, 22.2), (2.9, 19.2, 43), resin, .8, segments=2)
+        cylinder((x, 20.2, 3.5), 1.15, 3.4, resin, "x", .16, sides=14)
+    for z in (22, 36):
+        box((w / 2, 9.05, z - 1.75), (w - 4.7, 3, 10.9), resin, .44)
+        box((w / 2, 12.2, z - 5.45), (w - 4.7, 7.9, 1.6), resin, .28, segments=2)
+    box((w / 2, 5.65, 42.4), (w - 2.7, 5.1, 2.8), resin, .65)
+    for port in profile["ports"]:
+        xtb50_terminal(port, resin, recess)
+
+    xtb50_socket(w)
+    release = box((w / 2, 3.1, d + .65), (24.2, 5.6, 6.1), latch, .9, segments=2)
+    cut(release, box((w / 2, 5.7, d - .5), (7, 2.3, 3.7), DARK, .46))
+    for rib in range(-13, 14):
+        box((w / 2 + rib * .83, 2.0, d + 3.62), (.35, 2.9, .61), latch, .12, segments=1)
+    group("XtbLid", xtb50_lid, profile, w, clear_lid, ink)
+
+
+def xtb50_terminal(port, resin, recess):
+    x, y, z = port["contact_mm"]
+    box((x, 10.68, z - .6), (5.8, .55, 7.9), recess, .34, segments=1)
+    box((x + 3.32, 12.25, z - .9), (.89, 7.6, 9.5), resin, .31, segments=2)
+    box((x, 11.4, z + .3), (4.63, 1.4, 5.5), STEEL, .39, segments=2)
+    screw(x, y, z, 1.98, cross=True)
+
+
+def xtb50_socket(w):
+    box((w / 2, 11.25, 8.2), (75.7, 3.6, 9.4), BLACK, .6)
+    for z in (4.15, 12.35):
+        box((w / 2, 14.3, z), (75.7, 5.2, 1.1), BLACK, .29, segments=2)
+    # Two shallow dividers create the three visible banks inside the same connector.
+    for column in range(25):
+        for z in (6.7, 9.6):
+            box((w / 2 + (column - 12) * 2.65, 13.7, z),
+                (.6, 1.9, 1.35), BRASS, .12, segments=1)
+    for x in (w / 2 - 11.93, w / 2 + 11.93):
+        box((x, 14.3, 8.25), (.75, 4.5, 7.25), GRAPHITE, .12)
+    for side in (-1, 1):
+        x = w / 2 + side * 38.3
+        ear = box((x, 16.2, 8.9), (3.9, 9.0, 11.4), GRAPHITE, .59, segments=2)
+        ear.rotation_euler.y = side * .18
+        for inset in (-.85, 0, .85):
+            grip = box((x + side * 1.05 + inset, 20.65, 9.2), (.30, .55, 8.6), BLACK, .11)
+            grip.rotation_euler.y = side * .18
+
+
+def xtb50_lid(profile, w, clear_lid, ink):
+    box((w / 2, 20.2, 27.45), (w - 4, 1.1, 28.1), clear_lid, .48, segments=2)
+    for z in (13.8, 41.15):
+        box((w / 2, 20.2, z), (w - 4.3, 1.84, 1.32), clear_lid, .41, segments=2)
+        for fraction in (.045, .27, .5, .73, .955):
+            box((w * fraction, 21.01, z), (5.3, 1.15, 2.4), clear_lid, .32)
+    for x in (2.65, w - 2.65):
+        box((x, 20.2, 27.45), (1.45, 1.84, 27.85), clear_lid, .42)
+    for x, label, label_mat in ((8.6, "IOLINK", BLUE), (w - 8.6, "XTB", RED)):
+        arm = box((x, 20.2, 8.8), (13.2, 2.18, 13.9), clear_lid, .76, segments=2)
+        cut(arm, cylinder((x, 20.2, 3.5), .99, 15, DARK, "x", sides=14))
+        cylinder((x, 20.2, 3.5), .91, 12.5, STEEL, "x", .10, sides=14)
+        if label == "XTB":
+            label_plate(x, 21.38, 7.65, 10.2, 5.4, label_mat)
+            label_mat = LABEL
+        face_text(label, x, 21.64, 7.65, 2.58, label_mat)
+
+    # The ruled white insert has handwritten notes outside and pin numbers inside.
+    box((w / 2, 20.23, 27.5), (w - 7.4, .22, 24.95), LABEL, .15, segments=1)
+    for face_y in (20.36, 20.10):
+        box((w / 2, face_y, 27.45), (w - 7.7, .033, .16), ink)
+    for port in profile["ports"]:
+        x, _, z = port["contact_mm"]
+        outer_z, inner_z = (21.1, 33.8) if z < 30 else (33.8, 21.1)
+        if x - 3.5 > 3.85:
+            for face_y, paper_z in ((20.36, outer_z), (20.10, inner_z)):
+                box((x - 3.5, face_y, paper_z), (.11, .033, 12.45), ink)
+        if port["key"] in XTB50_NOTES:
+            note = face_text(XTB50_NOTES[port["key"]], x, 20.383, outer_z, 2.53, ink)
+            note.rotation_euler.z = math.radians(4 if int(port["key"][1:]) % 2 else -5)
+        inner = face_text(port["key"], x, 20.07, inner_z, 2.27, ink)
+        inner.rotation_euler.x = math.pi
+
+
 def tb(profile, w, d):
     electrical_base(w, d, 6)
     for i in range(40):
@@ -607,7 +709,7 @@ def cord_plug(rubber):
         cylinder((123, 11, z), 2.15, 17, STEEL, "x", .25, sides=16)
 
 BUILD = {"mcb": mcb, "fuse": fuse, "smps": smps, "plc": plc, "pos": pos,
-         "relay": relay, "timer": timer, "xtb40": xtb, "xtb50": xtb, "tb": tb, "servo": servo}
+         "relay": relay, "timer": timer, "xtb40": xtb, "xtb50": xtb50, "tb": tb, "servo": servo}
 
 only = set(sys.argv[sys.argv.index("--") + 1:]) if "--" in sys.argv else set()
 if only - (set(BUILD) | {"panel", "power_cord"}):
@@ -617,7 +719,7 @@ for key, definition in DATA["types"].items():
     if only and key not in only:
         continue
     BUILD[key](definition, *definition["outline_mm"])
-    for port in ([] if BUILD[key] == xtb else definition["ports"]):
+    for port in ([] if key in {"xtb40", "xtb50"} else definition["ports"]):
         if port["tool"] == "lever":
             lever_cell(port)
         else:
