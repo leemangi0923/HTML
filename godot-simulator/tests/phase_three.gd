@@ -54,6 +54,25 @@ func _run() -> void:
 	_check(catalog.entries["SV"].ports["L1"].tool == "lever" and catalog.entries["SV"].ports["PE"].tool == "screw",
 		"Servo push connector and protective-earth screw have distinct geometry")
 
+	for sample in [["XTB1", "A1", "B20", 40], ["XTB2", "A1", "B25", 50]]:
+		var id: String = sample[0]
+		_check(catalog.entries[id].ports.size() == sample[3], "%s has the expected terminal count" % id)
+		catalog.select_device(id, true)
+		catalog.select_pin(sample[2])
+		var contact := catalog.contact_global(id, sample[2])
+		catalog.xtb_lid_button.pressed.emit()
+		await _settle()
+		_check(catalog.selected_pin.is_empty() and catalog.pin_list.disabled, "%s cover clears the selected terminal" % id)
+		for key in sample.slice(1, 3):
+			var covered := _ray_from_above(id, key)
+			_check(covered.get("device") == id and covered.get("pin") == "", "%s.%s is covered" % [id, key])
+		catalog.xtb_lid_button.pressed.emit()
+		await _settle()
+		_check(not catalog.pin_list.disabled and catalog.contact_global(id, sample[2]) == contact,
+			"%s cover does not move the wiring coordinates" % id)
+		for key in sample.slice(1, 3):
+			_pick_top(id, key)
+
 	var target_before := catalog.contact_global("MCB", "T2")
 	var old_center := catalog.plate.to_global(Vector3(.380, 0, .300))
 	_key(KEY_T)

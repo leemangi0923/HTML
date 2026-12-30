@@ -13,6 +13,7 @@ const DEVICE_LAYER := 16
 const TERMINAL_LAYER := 8
 const ACCENT := TaskWorkshopTheme.AMBER
 const INLET := Color("#7be6c9")
+const XTB_HINGE := Vector3(0, 16.5, 14.6) * MM
 const RELAY_NAMEPLATE := Vector3(15.5, 33.47, 48) * MM
 
 var plate := Node3D.new()
@@ -40,6 +41,8 @@ var plc_flap_pose: Transform3D
 var plc_controls: HBoxContainer
 var plc_cover_button: Button
 var plc_flap_button: Button
+var xtb_lids: Dictionary = {}
+var xtb_lid_button: Button
 var selected_device := ""
 var selected_pin := ""
 var view_kind := "oblique"
@@ -81,6 +84,7 @@ func set_active(enabled: bool) -> void:
 		if loaded:
 			set_plc_covers(true)
 			set_plc_flap(false)
+			_open_xtb_lids()
 		return
 	prepare()
 	camera.make_current()
@@ -125,6 +129,8 @@ func _build_catalog() -> void:
 		var id: String = placement.id
 		instance.name = id
 		_register_device(id, instance, definition, kind)
+		if kind in ["xtb40", "xtb50"]:
+			_setup_xtb_lid(id)
 		device_list.add_item("%s  ·  %s" % [id, definition.name])
 		device_list.set_item_metadata(device_list.item_count - 1, id)
 		var label_at := Vector3(definition.outline_mm[0] * 0.5, 0.17, -5.6) * MM
@@ -143,6 +149,8 @@ func set_work_mode(enabled: bool) -> void:
 	panel_turns = 0
 	plate.transform = Transform3D.IDENTITY
 	reference_card.visible = not enabled
+	if enabled:
+		_open_xtb_lids()
 	work.set_active(enabled)
 	_work_station()
 
@@ -211,6 +219,38 @@ static func _box_shape(body: CollisionObject3D, at: Vector3, size: Vector3) -> C
 	node.shape = shape
 	body.add_child(node)
 	return node
+
+func _setup_xtb_lid(id: String) -> void:
+	var entry: Dictionary = entries[id]
+	var cover: Node3D = entry.anchor.get_node("XtbLid")
+	var width: float = entry.definition.outline_mm[0]
+	var shape := _box_shape(entry.occluder, Vector3(width * .5, 16.65, 28.9) * MM,
+		Vector3(width - 4.5, 1.8, 28.6) * MM)
+	xtb_lids[id] = {"cover": cover, "closed_pose": cover.transform, "shape": shape, "open": false}
+	set_xtb_lid(id, true)
+
+func _open_xtb_lids() -> void:
+	for id: String in xtb_lids:
+		set_xtb_lid(id, true)
+
+func set_xtb_lid(id: String, open: bool) -> void:
+	var lid: Dictionary = xtb_lids[id]
+	lid.open = open
+	var angle := deg_to_rad(-118.0) if open else 0.0
+	lid.cover.transform = _hinged(lid.closed_pose, XTB_HINGE, Vector3.RIGHT, angle)
+	lid.shape.disabled = open
+	if selected_device == id:
+		pin_list.disabled = not open
+		pin_labels.visible = open
+		if not open:
+			select_pin("")
+		else:
+			_refresh_panel()
+
+func _terminal_accessible(id: String) -> bool:
+	if id == "PLC":
+		return plc_covers_open
+	return id not in xtb_lids or xtb_lids[id].open
 
 func _setup_plc_lids() -> void:
 	var anchor: Node3D = entries.PLC.anchor
@@ -288,7 +328,7 @@ func select_device(id: String, focus: bool) -> void:
 			var row: Dictionary = ports[key]
 			pin_list.add_item(row.mark if row.mark == key else "%s  ·  %s" % [row.mark, key])
 			pin_list.set_item_metadata(pin_list.item_count - 1, key)
-	pin_list.disabled = pin_list.item_count == 1 or (id == "PLC" and not plc_covers_open)
+	pin_list.disabled = pin_list.item_count == 1 or not _terminal_accessible(id)
 	_build_pin_labels()
 	if focus:
 		close_focus = not id.is_empty()
@@ -296,7 +336,7 @@ func select_device(id: String, focus: bool) -> void:
 	_refresh_panel()
 
 func select_pin(key: String) -> void:
-	if selected_device.is_empty() or key not in entries[selected_device].ports or (selected_device == "PLC" and not plc_covers_open):
+	if selected_device.is_empty() or key not in entries[selected_device].ports or not _terminal_accessible(selected_device):
 		selected_pin = ""
 	else:
 		selected_pin = key
@@ -310,7 +350,7 @@ func _build_pin_labels() -> void:
 	for child in pin_labels.get_children():
 		pin_labels.remove_child(child)
 		child.queue_free()
-	pin_labels.visible = selected_device != "PLC" or plc_covers_open
+	pin_labels.visible = _terminal_accessible(selected_device)
 	if selected_device.is_empty():
 		return
 	var entry: Dictionary = entries[selected_device]
@@ -324,7 +364,7 @@ func _build_pin_labels() -> void:
 			var print_mark: String = str(i + 1) if port.mark == key else "%d %s" % [i + 1, port.mark]
 			_model_text(pin_labels, print_mark, anchor, 2.55, Color("#182731"))
 		return
-	var label_color := Color("#23313c") if entry.kind == "mcb" else Color("#edf3f7")
+	var label_color := Color("#23313c") if entry.kind in ["mcb", "xtb40", "xtb50"] else Color("#edf3f7")
 	for port: Dictionary in entry.ports.values():
 		var at := _meters(port.contact_mm)
 		var side := -1 if port.insertion_axis[2] < 0 else 1
@@ -544,10 +584,18 @@ func _build_ui() -> void:
 	_button(plc_controls, "통신 덮개 열기", func() -> void: set_plc_flap(not plc_flap_open))
 	plc_flap_button = plc_controls.get_child(1)
 	plc_controls.hide()
+	_button(left, "단자 덮개 닫기", func() -> void:
+		if selected_device in xtb_lids:
+			set_xtb_lid(selected_device, not xtb_lids[selected_device].open))
+	xtb_lid_button = left.get_child(-1)
+	xtb_lid_button.hide()
 
 func _refresh_panel() -> void:
 	_update_markers()
 	plc_controls.visible = selected_device in ["PLC", "POS"]
+	xtb_lid_button.visible = selected_device in xtb_lids
+	if xtb_lid_button.visible:
+		xtb_lid_button.text = "단자 덮개 닫기" if _terminal_accessible(selected_device) else "단자 덮개 열기"
 	if not load_error.is_empty():
 		info.text = load_error
 		return
@@ -568,7 +616,7 @@ func _refresh_panel() -> void:
 	if selected_pin.is_empty():
 		match selected_device:
 			"POS": pin_info.text = "위치결정카드 커넥터"
-			"PLC": pin_info.text = "나사를 선택하세요." if plc_covers_open else "단자 덮개를 열어 주세요."
+			"PLC", "XTB1", "XTB2": pin_info.text = "나사를 선택하세요." if _terminal_accessible(selected_device) else "단자 덮개를 열어 주세요."
 			_: pin_info.text = "나사 또는 구멍을 선택하세요."
 	else:
 		var port: Dictionary = entry.ports[selected_pin]

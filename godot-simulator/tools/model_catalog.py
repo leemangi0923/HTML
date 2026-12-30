@@ -38,7 +38,7 @@ def export(key):
     groups = {}
     for obj in bpy.context.scene.objects:
         if obj.name.startswith(("Frame_", "Cover_", "Fuse_", "Insert", "Rocker", "DrillBlank_", "CordPlug", "PlcCover", "PlcFlap",
-                                "FrameBlank_", "SheetBlank_", "Junction_", "FrameBolt_")):
+                                "FrameBlank_", "SheetBlank_", "Junction_", "FrameBolt_", "XtbLid")):
             continue
         groups.setdefault(obj.data.materials[0].name, []).append(obj)
     for mat_name, objects in groups.items():
@@ -52,9 +52,11 @@ def export(key):
     bpy.ops.export_scene.gltf(filepath=str(OUT / (key + ".glb")), export_format="GLB")
     clear()
 
-def screw(x, y, z, radius):
+def screw(x, y, z, radius, cross=False):
     top = cylinder((x, y - 0.60, z), radius, 1.2, STEEL, bevel=0.11, sides=12, segments=1)
     cut(top, box((x, y + 0.09, z), (radius * 2.2, 0.93, 0.59), DARK))
+    if cross:
+        cut(top, box((x, y + 0.09, z), (0.59, 0.93, radius * 1.34), DARK))
 
 def label_plate(x, y, z, w, d, mat=LABEL):
     box((x, y, z), (w, 0.42, d), mat, 0.18, segments=1)
@@ -75,6 +77,7 @@ def face_text(value, x, y, z, size, mat=LABEL):
     text.select_set(True)
     bpy.context.view_layer.objects.active = text
     bpy.ops.object.convert(target="MESH")
+    return text
 
 def screw_cell(port, dimensions, sleeve=None):
     """Return the visible sample geometry around the JSON contact and cable opening."""
@@ -356,13 +359,80 @@ def timer_insert(profile, w, d):
     cylinder((9.4, 44.2, 20), 1.45, 1.0, RED, bevel=.12)
 
 def xtb(profile, w, d):
-    electrical_base(w, d, 5)
-    case_from_data(profile, GRAPHITE)
-    for x in (10, w / 2, w - 10):
-        box((x, 23, 8.2), (14, 17.8, 12.5), BLACK, .75)
-        case = box((x, 33.4, 8.2), (12.4, 4.3, 8.0), STEEL, .47)
-        cut(case, box((x, 34.7, 8.2), (9.9, 3.5, 5.8), DARK, .36))
-    label_plate(w / 2, 7.9, d - 2, w - 4, 3)
+    resin = material("XTB molded ivory", (.67, .70, .61), .53)
+    wells = material("XTB recessed terminal resin", (.37, .43, .34), .55)
+    yellow = material("XTB yellow rail latch", (.97, .64, .038), .41)
+    print_ink = material("XTB blue print", (.019, .16, .42), .55)
+
+    box((w / 2, 3.8, d / 2), (w, 7.6, d), resin, 1.15)
+    connector_deck = box((w / 2, 10.35, 7.4), (w - 1, 6, 14.8), resin, 1)
+    for x in (11, w - 11):
+        cut(connector_deck, box((x, 10.5, 7.3), (4.5, 7, 7), DARK, 2, segments=4))
+        box((x, 7.9, 7.3), (4.35, .3, 6.9), wells, 1.9)
+    box((w / 2, 8.35, 29), (w - 3.2, 2.7, 28.9), wells, .7)
+    for x in (1.1, w - 1.1):
+        box((x, 8.95, 29), (2.2, 6.8, 28.9), resin, .5)
+
+    columns = len(profile["ports"]) // 2
+    xtb_socket(w, columns, 74 if columns == 20 else 89, resin)
+    face_text("IOLINK", 12, 13.37, 2.55, 2.6, print_ink)
+    label_plate(w - 10.5, 13.4, 2.65, 16.8, 4.8, RED)
+    face_text("XTB-%dH" % (columns * 2), w - 10.5, 13.63, 2.65, 2.35)
+
+    box((w / 2, 2.2, d - .35), (16.2, 4.1, 7.9), yellow, .8)
+    for rib in range(-6, 7):
+        box((w / 2 + rib * 1.08, 4.36, d + 1.28), (.42, .47, 3.8), yellow, .15)
+    for x in (5.1, w - 5.1):
+        cylinder((x, 16.5, 14.6), 1.22, 4.6, resin, "x", .15, sides=12)
+    for port in profile["ports"]:
+        xtb_terminal(port, resin, wells)
+    group("XtbLid", xtb_lid, profile, w)
+
+
+def xtb_socket(w, columns, width, resin):
+    socket = box((w / 2, 15.25, 7.25), (width, 7.5, 10.6), BLACK, .66, segments=2)
+    cut(socket, box((w / 2, 17.85, 7.25), (width - 3, 6.0, 7.3), DARK, .35))
+    box((w / 2, 14.92, 7.25), (width - 3.2, .28, 7.1), DARK, .25)
+    for i in range(columns):
+        x = w / 2 - width / 2 + 3 + i * (width - 6) / (columns - 1)
+        for z in (5.5, 8.75):
+            box((x, 15.85, z), (.64, 1.8, 1.72), BRASS, .12, segments=1)
+    for x in (w / 2 - width / 2 + .5, w / 2 + width / 2 - .5):
+        ear = box((x, 16.25, 7.25), (3.8, 6.2, 12.1), GRAPHITE, .6)
+        cut(ear, box((x, 18.8, 7.25), (1.9, 3.2, 5.4), DARK, .29))
+    box((w / 2, 16.6, 11.05), (4.9, 3, 1.9), resin, .20)
+
+
+def xtb_terminal(port, resin, wells):
+    x, y, z = port["contact_mm"]
+    _, entry_y, entry_z = port["mouth_mm"]
+    barrier = box((x, 11.1, z - .65), (6.35, 8.2, 10.8), resin, .46, segments=2)
+    cut(barrier, box((x, 14.0, z - .95), (4.92, 5.6, 6.4), DARK, .30, segments=2))
+    cut(barrier, box((x, entry_y, entry_z + .42), (3.05, 2.6, 4.3), DARK, .44, segments=2))
+    box((x, 11.4, z - .85), (4.6, .62, 6.0), wells, .30)
+    box((x, 11.97, z - .15), (4.0, .6, 4.7), STEEL, .22)
+    screw(x, y, z, 1.73, cross=True)
+
+
+def xtb_lid(profile, w):
+    box((w / 2, 16.65, 28.9), (w - 4.5, .88, 28.6), GLASS, .33, segments=2)
+    for z in (14.95, 42.85):
+        box((w / 2, 16.65, z), (w - 4.5, 1.65, 1.2), GLASS, .37)
+    for x in (2.9, w - 2.9):
+        box((x, 16.65, 29), (1.25, 1.65, 27.8), GLASS, .35)
+    box((w / 2, 16.65, 28.7), (w - 8, 1.13, 17.5), LABEL, .18)
+    box((w / 2, 17.24, 28.7), (w - 8.4, .04, .15), GRAPHITE)
+    box((w / 2, 16.05, 28.7), (w - 8.4, .04, .15), GRAPHITE)
+    for port in profile["ports"]:
+        x, _, z = port["contact_mm"]
+        paper_z = 24.4 if z < 30 else 33
+        if x > 8.2:
+            for face_y in (17.24, 16.05):
+                box((x - 3.5, face_y, paper_z), (.13, .04, 7.9), GRAPHITE)
+        face_text(port["key"], x, 17.27, paper_z, 2.4, DARK)
+        inner = face_text(port["key"], x, 16.02, paper_z, 2.4, DARK)
+        inner.rotation_euler.x = math.pi
+
 
 def tb(profile, w, d):
     electrical_base(w, d, 6)
@@ -547,7 +617,7 @@ for key, definition in DATA["types"].items():
     if only and key not in only:
         continue
     BUILD[key](definition, *definition["outline_mm"])
-    for port in definition["ports"]:
+    for port in ([] if BUILD[key] == xtb else definition["ports"]):
         if port["tool"] == "lever":
             lever_cell(port)
         else:
