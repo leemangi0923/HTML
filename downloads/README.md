@@ -15,4 +15,6 @@ TB 40P 단자대의 나사, 전선 입구, 번호표와 투명 보호 커버를 
 
 릴레이의 투명 케이스·코일과 분리 상태의 14핀 소켓을 개선했습니다. [실제 게임 화면](../docs/images/godot-relay-socket.jpg)
 
+T38N 타이머 다이얼과 분리 상태의 8핀 소켓을 개선했습니다. [실제 게임 화면](../docs/images/godot-timer-socket.jpg)
+
 이 폴더의 `task1-godot-v0.*.zip`은 이전 Godot 작업실 자료입니다.

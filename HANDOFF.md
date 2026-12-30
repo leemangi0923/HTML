@@ -422,3 +422,10 @@
 - `godot-simulator/tools/model_catalog.py -- relay`로 카탈로그 모델을 생성했다. `device_inspection.gd`에서 R1~R6 표기를 탈착되는 모듈에 붙였다. 31×75mm 배치와 14개 과제 단자 좌표는 그대로 사용한다.
 - Godot 4.8 Linux Compatibility에서 삽입 상태, 빈 소켓과 소켓 정면을 비교했다. `phase_three.gd`의 나사 정면 접근·전선 입구, `equipment_work.gd`의 분리·재삽입 및 기존 배선 검사가 통과했다. [실제 게임 화면](docs/images/godot-relay-socket.jpg)
 - 최신 ZIP과 다운로드 안내에 반영한다. [최신 다운로드](downloads/README.md)
+
+## 타이머와 8핀 소켓 외형
+
+- 기존 웹의 한영넉스 T38N과 KOINO KH-TDR-R8 자료를 바탕으로 베이지 케이스, 0~10초 눈금과 손잡이, UP·ON 표시창, 초 단위 선택부를 모델링했다. 외형의 눈금은 기존 웹에서 사용한 10 RANGE를 참고했으며, 실습 시간은 기존 동작 검사 입력으로 설정한다.
+- `godot-simulator/tools/model_catalog.py -- timer`로 타이머 세트 메시를 만들었다. 모듈을 분리하면 소켓의 원형 8핀 접점, 가운데 키 홈, 파란 고정 클립이 드러난다. 40×72mm 배치와 과제 단자 8개의 ID 및 좌표를 사용한다.
+- Godot 4.8 Linux Compatibility 1280×720에서 장착·분리와 소켓 정면을 확인했다. `tests/phase_three.gd`의 나사·전선 입구 접근과 `tests/equipment_work.gd`의 타이머 탈착·기존 배선 검사를 통과했다. 학교 장비의 정확한 모델 접미사와 치수는 실측 대조 항목이다. [실제 게임 화면](docs/images/godot-timer-socket.jpg)
+- 최신 다운로드 ZIP과 안내를 갱신한다. [최신 다운로드](downloads/README.md)

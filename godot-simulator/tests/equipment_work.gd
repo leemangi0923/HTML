@@ -104,6 +104,15 @@ func _run() -> void:
 	work.apply_tool("insert", relay_at)
 	_check(relay_insert.is_visible_in_tree() and relay_label.is_visible_in_tree() and work.equipment_installed(),
 		"Reinserting the relay restores the module and its label")
+	var timer_at: Vector2 = work.device_rects.T1.get_center()
+	var timer_contact: Vector3 = app.catalog.contact_global("T1", "2")
+	var timer_insert: Node3D = work.inserts.T1
+	work.apply_tool("insert", timer_at)
+	_check(not timer_insert.is_visible_in_tree() and app.catalog.entries.T1.anchor.is_visible_in_tree(),
+		"Removing the timer leaves just the installed socket")
+	work.apply_tool("insert", timer_at)
+	_check(timer_insert.is_visible_in_tree() and app.catalog.contact_global("T1", "2") == timer_contact
+		and work.equipment_installed(), "Reinserting the timer preserves its socket's wiring positions")
 	for i in range(6):
 		work.apply_tool("cover", work.frame_rects[i].get_center())
 	_check(work.model.get_node("Cover_0").visible, "Duct covers are separate visual parts")

@@ -400,23 +400,106 @@ def relay_insert(w):
     cylinder((5.45, 32.85, 53.70), .93, .94, RED, bevel=.13, sides=14)
 
 
-def timer(profile, w, d):
-    electrical_base(w, d, 7)
-    box((w / 2, 11, d / 2), (30, 8, 43), GRAPHITE, .8)
-    group("Insert", timer_insert, profile, w, d)
+def timer_pin_centers(w, d):
+    for index in range(8):
+        angle = math.radians(22.5 + 45 * index)
+        yield w / 2 + 6.2 * math.sin(angle), d / 2 - 6.2 * math.cos(angle)
 
-def timer_insert(profile, w, d):
-    case_from_data(profile, BLACK)
-    box((w / 2, 40.2, d / 2), (30, 7, 43), IVORY, 1.05)
-    cylinder((w / 2, 45, 37.2), 11.5, 3.0, GRAPHITE, bevel=.41)
-    cylinder((w / 2, 48.5, 37.2), 7.0, 5.4, IVORY, bevel=.70)
-    box((w / 2 + 2.7, 51.4, 37.2), (4.3, .55, 1.05), DARK, .2)
-    for i in range(11):
-        angle = math.radians(29 + 28 * i)
-        x = w / 2 + math.cos(angle) * 9.8
-        z = 37.2 + math.sin(angle) * 9.8
-        cylinder((x, 46.65, z), .43, .5, LABEL, sides=10)
-    cylinder((9.4, 44.2, 20), 1.45, 1.0, RED, bevel=.12)
+
+def timer(profile, w, d):
+    clip = material("Timer blue retaining clip", (.037, .192, .46), .39)
+    ink = material("Timer yellow terminal markings", (.79, .56, .083), .63)
+    electrical_base(w, d, 6.7)
+    box((w / 2, 9.1, d / 2), (w - 1, 6.1, 51.5), GRAPHITE, .85, segments=2)
+    ring = cylinder((w / 2, 13.8, d / 2), 11.45, 8.6, BLACK, bevel=.44, sides=32, segments=2)
+    cut(ring, cylinder((w / 2, 16.25, d / 2), 9.54, 8.10, DARK, sides=32))
+    socket = cylinder((w / 2, 14.05, d / 2), 9.40, 2.95, GRAPHITE, bevel=.28, sides=32)
+    for x, z in timer_pin_centers(w, d):
+        cut(socket, cylinder((x, 14.05, z), 1.06, 4.3, DARK, sides=14))
+        box((x + .70, 13.24, z), (.35, 1.04, 1.28), BRASS, .11, segments=1)
+    cut(socket, cylinder((w / 2, 14.05, d / 2), 2.35, 4.3, DARK, sides=20))
+    cut(socket, box((w / 2, 14.05, d / 2 - 2.42), (1.25, 4.3, 2.35), DARK, .12))
+    face_text("KH-TDR-R8", w / 2, 12.24, 52.0, 2.30)
+    for x in (2.03, w - 2.03):
+        box((x, 11.25, d / 2), (3.66, 10.25, 11.4), clip, .56, segments=2)
+        box((x, 16.66, d / 2), (3.66, 1.35, 12.55), clip, .37, segments=2)
+        for z in (d / 2 - 3.1, d / 2, d / 2 + 3.1):
+            box((x, 17.40, z), (2.94, .49, .7), clip, .17, segments=1)
+    for port in profile["ports"]:
+        timer_terminal(port, ink)
+    group("Insert", timer_insert, w, d)
+
+
+def timer_terminal(port, ink):
+    x, screw_y, z = port["contact_mm"]
+    _, mouth_y, mouth_z = port["mouth_mm"]
+    inward = port["insertion_axis"][2]
+    for side in (-1, 1):
+        box((x + side * 4.12, 11.0, z - .2 * inward),
+            (1.02, 9.05, 10.6), BLACK, .31, segments=2)
+    box((x, 11.44, z + 4.58 * inward), (7.35, 7.9, 1.18), GRAPHITE, .32, segments=2)
+    saddle = box((x, 11.36, mouth_z + 2.7 * inward), (6.63, 5.70, 6.15), STEEL, .4, segments=2)
+    cut(saddle, cylinder((x, mouth_y, mouth_z + 2.7 * inward), 1.44, 6.9, DARK, "z", sides=14))
+    box((x, 13.42, z), (5.70, .71, 5.8), BRASS, .25, segments=2)
+    screw(x, screw_y, z, 1.84, cross=True)
+    face_text(port["mark"], x, 15.41, z + 4.58 * inward, 1.50, ink)
+
+
+def timer_insert(w, d):
+    beige = material("Timer warm beige mold", (.63, .57, .44), .53)
+    navy = material("Timer navy face ink", (.066, .129, .209), .58)
+    red_lens = material("Timer UP red lens", (.43, .014, .033), .23)
+    green_lens = material("Timer ON green lens", (.029, .25, .090), .25)
+    center = w / 2
+    depth = d / 2
+    box((center, 19.1, depth), (30.85, 2.5, 43.5), BLACK, .74, segments=2)
+    for x, z in timer_pin_centers(w, d):
+        cylinder((x, 15.99, z), .57, 4.46, BRASS, bevel=.13, sides=12)
+    cylinder((center, 15.99, depth), 1.73, 4.46, GRAPHITE, bevel=.18, sides=16)
+    box((center, 16.05, depth - 1.99), (.78, 4.33, .9), GRAPHITE, .10)
+    box((center, 29.55, depth), (34.3, 20.2, 44.6), beige, 1.42, segments=3)
+    box((center, 39.05, depth), (37.3, 2.2, 48.3), GRAPHITE, .81, segments=2)
+    box((center, 41.3, depth), (37.3, 3.1, 48.3), IVORY, 1.08, segments=3)
+
+    face_text("nux", 9.0, 42.88, 16.75, 3.0, navy)
+    face_text("HANYOUNG", 9.0, 42.88, 19.56, 1.52, navy)
+    for z, mark, lens in ((15.81, "UP", red_lens), (19.60, "ON", green_lens)):
+        cylinder((30.10, 42.94, z), 1.42, .36, GRAPHITE, bevel=.13, sides=16)
+        cylinder((30.10, 43.20, z), 1.02, .43, lens, bevel=.18, sides=16)
+        face_text(mark, 34.06, 42.88, z, 1.54, DARK)
+    face_text("T38N", 8.45, 42.88, 53.57, 2.53, DARK)
+    face_text("TIMER", 8.35, 42.88, 57.15, 1.67, DARK)
+    box((33.4, 42.94, 54.19), (3.85, .45, 5.5), GRAPHITE, .32, segments=2)
+    box((33.4, 43.40, 52.78), (2.40, .62, 1.61), IVORY, .22, segments=2)
+    for index, unit in enumerate(("s", "m", "h")):
+        face_text(unit, 36.57, 42.88, 52.78 + index * 1.48, 1.17, DARK)
+    face_text("10 RANGE", 32.9, 42.88, 58.25, 1.18, DARK)
+    timer_dial(center, 36.6)
+
+
+def timer_dial(x, z):
+    indicator = material("Timer red pointer", (.68, .024, .030), .43)
+    cylinder((x, 43.55, z), 13.65, 1.64, STEEL, bevel=.27, sides=48)
+    for index in range(36):
+        timer_tick(x, z, math.tau * index / 36, 13.33, 1.34, .52, 43.94, GRAPHITE)
+    cylinder((x, 44.50, z), 11.89, .8, GRAPHITE, bevel=.21, sides=48, segments=2)
+    for index in range(21):
+        angle = math.radians(-135 + 270 * index / 20)
+        is_whole_second = index % 2 == 0
+        timer_tick(x, z, angle, 10.85, 1.78 if is_whole_second else .93, .23, 44.94, LABEL)
+        if is_whole_second:
+            face_text(str(index // 2), x + 8.24 * math.sin(angle), 44.93,
+                      z - 8.24 * math.cos(angle), 1.65, LABEL)
+    timer_tick(x, z, math.radians(-135), 7.80, 6.67, .56, 45.10, indicator)
+    cylinder((x, 46.17, z), 4.53, 3.17, IVORY, bevel=.66, sides=28, segments=2)
+    timer_tick(x, z, math.radians(-135), 2.32, 2.78, .46, 47.78, GRAPHITE)
+
+
+def timer_tick(x, z, angle, radius, length, width, y, mat):
+    tick = box((x + radius * math.sin(angle), y, z - radius * math.cos(angle)),
+               (width, .22, length), mat)
+    tick.rotation_euler.z = -angle
+
 
 def xtb(profile, w, d):
     resin = material("XTB molded ivory", (.67, .70, .61), .53)
@@ -821,7 +904,7 @@ for key, definition in DATA["types"].items():
     if only and key not in only:
         continue
     BUILD[key](definition, *definition["outline_mm"])
-    for port in ([] if key in {"relay", "xtb40", "xtb50", "tb"} else definition["ports"]):
+    for port in ([] if key in {"relay", "timer", "xtb40", "xtb50", "tb"} else definition["ports"]):
         if port["tool"] == "lever":
             lever_cell(port)
         else:

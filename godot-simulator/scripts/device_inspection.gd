@@ -366,7 +366,7 @@ func _build_pin_labels() -> void:
 	var entry: Dictionary = entries[selected_device]
 	pin_labels.reparent(entry.anchor, false)
 	pin_labels.transform = Transform3D.IDENTITY
-	if entry.kind in ["tb", "relay"]:
+	if entry.kind in ["tb", "relay", "timer"]:
 		return # These meshes carry permanent terminal markings.
 	var label_color := Color("#23313c") if entry.kind in ["mcb", "xtb40", "xtb50"] else Color("#edf3f7")
 	for port: Dictionary in entry.ports.values():
